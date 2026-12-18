@@ -1,0 +1,15 @@
+# built site (published separately)
+_site/
+
+# python / notebook caches
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# secrets and noisy artifacts
+.env
+.env.*
+*.log

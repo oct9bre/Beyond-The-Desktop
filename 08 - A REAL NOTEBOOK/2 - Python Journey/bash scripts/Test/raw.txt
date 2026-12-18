@@ -1,0 +1,3 @@
+ID: 01 | Name: Beni-Haroun | Status: Active
+ID: 02 | Name: Koudiat-Medouar | Status: Inactive
+ID: 03 | Name: Ghrib | Status: Active

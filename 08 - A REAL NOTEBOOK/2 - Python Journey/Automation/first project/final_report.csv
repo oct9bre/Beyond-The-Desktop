@@ -1,0 +1,7 @@
+Meter_ID,Usage,Region,Region_Name,Price_per_m3,Total_Cost,Status
+101,450.0,East Side,East Side,2.5,1125.0,Good
+102,0.0,West,West,1.8,0.0,Needs Check
+103,1200.0,North,North,1.2,1440.0,Needs Check
+104,0.0,East Side,East Side,2.5,0.0,Needs Check
+105,350.0,West,West,1.8,630.0,Good
+106,800.0,South,South,2.0,1600.0,Good

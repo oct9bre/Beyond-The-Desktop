@@ -1,0 +1,4 @@
+Beni_Haroun 500
+Koudiat_Medouar 200
+Beni_Haroun 300
+Koudiat_Medouar 100

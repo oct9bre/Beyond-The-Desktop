@@ -1,0 +1,4 @@
+City,Flow_Rate
+Blida,150
+Batna,200
+Setif,300

@@ -1,0 +1,3 @@
+CHEMS,Python_Course,50 
+learner,Data_Science,70 
+Gemini,AI_Model,100 
