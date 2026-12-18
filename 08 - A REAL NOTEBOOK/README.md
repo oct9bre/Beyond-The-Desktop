@@ -54,6 +54,8 @@ laugh, then run `git status`.
 
 ## How to read the notebooks
 
+Never opened a `.ipynb` file? Read [`Jupyter Notebooks`](<../04 - SCIENTIFIC PYTHON/Jupyter Notebooks.md>) first — it explains what the format is, how to run one in VS Code, Google Colab or JupyterLab, and why hiding outputs or running cells out of order can fool you.
+
 Open one, read the cells, run them. Some will fail. That is not damage to the
 material — that is the material.
 

@@ -6,6 +6,7 @@ This section introduces the libraries that make Python useful for numerical and 
 
 | File | What it covers |
 |---|---|
+| [`Jupyter Notebooks`](<./Jupyter%20Notebooks.md>) | What a `.ipynb` file is, where to open one (VS Code, Google Colab, JupyterLab), and why notebooks matter in an engineering workflow. Read before the libraries. |
 | [`Virtual Environments`](<./Virtual%20Environments.md>) | Giving each project its own set of installed packages, and why that matters. Start here. |
 | [`NumPy/Arrays`](<./NumPy/Arrays.md>) | The array, element-wise computation, broadcasting, and why it is faster than looping over lists. |
 | [`Pandas/DataFrames`](<./Pandas/DataFrames.md>) | Labelled tables, selecting and filtering data, grouping, and missing values. |

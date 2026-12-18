@@ -26,11 +26,11 @@ Check the publisher name before installing. Extension names are not unique, and 
 
 | Extension | Why you might want it | When |
 |---|---|---|
-| **Jupyter** (Microsoft) | Opens `.ipynb` notebooks, which mix code, output, and notes | When working with notebook tutorials, including those in the Hydro-Freq repository |
+| **Jupyter** (Microsoft) | Opens `.ipynb` notebooks, which mix code, output, and notes — see [Jupyter Notebooks](<../../04 - SCIENTIFIC PYTHON/Jupyter Notebooks.md>) | When working with notebooks, including those in `08 - A REAL NOTEBOOK` |
 | **GitLens** | Shows line-by-line history in the editor | After Git makes sense; not needed to learn Git itself |
 | **EditorConfig for VS Code** | Applies formatting rules from a project's `.editorconfig` file | When a project asks for consistent formatting across editors |
 
-None of these is required for this section or the next one. Jupyter becomes relevant in phase 4, and GitLens only after you have used Git for a while.
+None of these is required for this section or the next one. Jupyter becomes relevant when you reach [`04 - SCIENTIFIC PYTHON`](<../../04 - SCIENTIFIC PYTHON/README.md>), and GitLens only after you have used Git for a while.
 
 ## How to install
 

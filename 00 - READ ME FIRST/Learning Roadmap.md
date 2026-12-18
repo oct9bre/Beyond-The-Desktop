@@ -44,7 +44,7 @@ Once you care about earlier versions of your work, Git stops being abstract. Clo
 
 ### 5. Discover scientific Python
 
-NumPy, Pandas, Matplotlib, and SciPy solve problems that plain Python lists do not: efficient numerical work, labelled data, plots, and scientific algorithms. This stage is optional in the sense that a web application may never need it — but for engineering and data work it is central. See the [official docs](https://numpy.org/doc/) for NumPy.
+NumPy, Pandas, Matplotlib, and SciPy solve problems that plain Python lists do not: efficient numerical work, labelled data, plots, and scientific algorithms. This stage is optional in the sense that a web application may never need it — but for engineering and data work it is central. Most of this work starts in a notebook: read [Jupyter Notebooks](<../04 - SCIENTIFIC PYTHON/Jupyter Notebooks.md>) for what a `.ipynb` is and where to run one (VS Code, Google Colab, JupyterLab). See the [official docs](https://numpy.org/doc/) for NumPy.
 
 ### 6. Introduce object-oriented programming
 
