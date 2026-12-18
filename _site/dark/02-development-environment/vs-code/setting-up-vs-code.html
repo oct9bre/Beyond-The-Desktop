@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setting Up VS Code — Beyond the Desktop</title>
+<style>
+/*  paper-ink — a reading theme for learning notes and shared vaults.
+ *
+ *  Layer 1  Paper & Ink : warm paper, near-black ink, one cobalt accent.
+ *  Layer 2  Chapter     : sticky headings, counters, stagger, past dims.
+ *  Layer 3  Lantern     : hover lifts, centre-out links, row rails.
+ *  Layer 4  Ghost       : whisper italics, dissolving strikes, blink caret.
+ *  Layer 5  Book        : drop cap, ornament rule, hanging punctuation.
+ *
+ *  Works as: Obsidian snippet (maps onto Obsidian's own variables),
+ *  standalone HTML, or kaze's injected CSS.
+ */
+
+/* ══════════════════════════ 1. Tokens ══════════════════════════ */
+
+:root,
+.theme-light {
+  --paper:        #faf8f5;
+  --surface:      #f3f0ea;
+  --surface-2:    #ece8e0;
+  --ink:          #16181d;
+  --ink-2:        #454a55;
+  --ink-3:        #7d838f;
+  --rule:         #e2ddd4;
+  --accent:       #2f5be2;
+  --accent-ink:   #1d3fa3;
+  --accent-wash:  #eaefff;
+  --ok:           #0f766e;
+  --warn:         #a55a08;
+  --danger:       #b3261e;
+
+  --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype",
+                  "Liberation Serif", Georgia, "DejaVu Serif", serif;
+  --font-body:    "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+                  "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+  --font-mono:    "JetBrains Mono", "Cascadia Mono", "SFMono-Regular",
+                  Consolas, "DejaVu Sans Mono", monospace;
+
+  --radius:   10px;
+  --radius-s: 5px;
+  --measure:  70ch;
+  --time:     420ms;
+  --ease:     cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dim:      0.55;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:        #0e1014;
+    --surface:      #161920;
+    --surface-2:    #1d212a;
+    --ink:          #e4e7ec;
+    --ink-2:        #a7adb8;
+    --ink-3:        #6d7480;
+    --rule:         #262a33;
+    --accent:       #7c9cff;
+    --accent-ink:   #b3c6ff;
+    --accent-wash:  #17203a;
+    --ok:           #4fd1c0;
+    --warn:         #e8b35c;
+    --danger:       #ff8a80;
+  }
+}
+
+/* Obsidian sets .theme-light / .theme-dark on body. Declared after the media
+   query so the class wins over the OS setting. */
+.theme-light {
+  --paper:        #faf8f5;
+  --surface:      #f3f0ea;
+  --surface-2:    #ece8e0;
+  --ink:          #16181d;
+  --ink-2:        #454a55;
+  --ink-3:        #7d838f;
+  --rule:         #e2ddd4;
+  --accent:       #2f5be2;
+  --accent-ink:   #1d3fa3;
+  --accent-wash:  #eaefff;
+  --ok:           #0f766e;
+  --warn:         #a55a08;
+  --danger:       #b3261e;
+}
+
+.theme-light { color-scheme: light; }
+
+.theme-dark {
+  color-scheme: dark;
+  --paper:        #0e1014;
+  --surface:      #161920;
+  --surface-2:    #1d212a;
+  --ink:          #e4e7ec;
+  --ink-2:        #a7adb8;
+  --ink-3:        #6d7480;
+  --rule:         #262a33;
+  --accent:       #7c9cff;
+  --accent-ink:   #b3c6ff;
+  --accent-wash:  #17203a;
+  --ok:           #4fd1c0;
+  --warn:         #e8b35c;
+  --danger:       #ff8a80;
+}
+
+/* Map the same tokens onto Obsidian's names, so the app chrome follows.
+   Outside Obsidian these variables are simply unused. */
+.theme-light,
+.theme-dark {
+  --background-primary:         var(--paper);
+  --background-primary-alt:     var(--surface);
+  --background-secondary:       var(--surface);
+  --background-secondary-alt:   var(--surface-2);
+  --text-normal:                var(--ink);
+  --text-muted:                 var(--ink-2);
+  --text-faint:                 var(--ink-3);
+  --text-accent:                var(--accent);
+  --text-accent-hover:          var(--accent-ink);
+  --interactive-accent:         var(--accent);
+  --interactive-accent-hover:   var(--accent-ink);
+  --interactive-normal:         var(--surface);
+  --interactive-hover:          var(--surface-2);
+  --background-modifier-border: var(--rule);
+  --background-modifier-hover:  var(--accent-wash);
+  --text-selection:             var(--accent-wash);
+  --font-text:                  var(--font-body);
+  --font-monospace:             var(--font-mono);
+  --font-interface:             var(--font-body);
+}
+
+/* ══════════════════════════ 2. Page ══════════════════════════ */
+
+html {
+  background: var(--paper);
+  scrollbar-color: var(--ink-3) transparent;
+  scrollbar-width: thin;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+article,
+.markdown-preview-view {
+  counter-reset: chapter;
+}
+
+article {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 4.5rem 1.5rem 6rem;
+}
+
+/* ══════════════════════════ 3. Type ══════════════════════════ */
+
+h1, h2, h3, h4 {
+  color: var(--ink);
+  line-height: 1.18;
+  margin: 0;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 1.5rem + 2.2vw, 3rem);
+  letter-spacing: -0.022em;
+  margin-bottom: 0.5em;
+}
+
+/* Chapter heading: sticky while its text scrolls past, numbered 01, 02, … */
+h2 {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  counter-increment: chapter;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 1.85rem);
+  letter-spacing: -0.012em;
+  margin: 2.2em 0 0.7em;
+  padding: 0.85em 0 0.35em;
+  background-color: var(--paper);
+  background-image: linear-gradient(to right, var(--rule) 0 100%);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 1px;
+  scroll-margin-top: 6rem;
+  transition: color 180ms linear;
+}
+
+h2::before {
+  content: counter(chapter, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: 0.64em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-right: 0.7em;
+  vertical-align: 0.12em;
+}
+
+h3 {
+  font-family: var(--font-body);
+  font-weight: 650;
+  font-size: 1.08rem;
+  letter-spacing: -0.005em;
+  margin: 1.9em 0 0.5em;
+  transition: color 180ms linear;
+}
+
+h4 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.76rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 1.8em 0 0.45em;
+}
+
+p {
+  margin: 0.95em 0;
+  hanging-punctuation: first last;
+}
+
+/* The paragraph after the title is the lead, and it opens with a drop cap. */
+h1 + p {
+  font-size: 1.18em;
+  line-height: 1.6;
+  color: var(--ink-2);
+  margin-bottom: 1.4em;
+}
+
+h1 + p::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 3.1em;
+  line-height: 0.82;
+  padding: 0.06em 0.1em 0 0;
+  color: var(--accent);
+}
+
+strong { font-weight: 650; }
+em { font-style: italic; }
+
+small {
+  font-size: 0.86em;
+  color: var(--ink-2);
+}
+
+/* ══════════════════════════ 4. Rule ornament ══════════════════════════ */
+
+hr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  height: 8px;
+  margin: 3.4rem auto;
+  border: 0;
+  background-color: transparent;
+  background-image: radial-gradient(circle at center,
+    var(--accent) 0 2.4px, transparent 3px);
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  background-size: 8px 8px;
+  opacity: 0.85;
+  transform-origin: 50% 50%;
+}
+
+hr::before,
+hr::after {
+  content: "";
+  flex: 0 0 3.2rem;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--rule) 55%, var(--rule));
+}
+
+hr::after { transform: scaleX(-1); }
+
+/* ══════════════════════════ 5. Links ══════════════════════════ */
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  padding-bottom: 0.06em;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 50% 100%;
+  background-size: 0% 1px;
+  transition: background-size 240ms var(--ease), color 160ms linear;
+}
+
+a:hover {
+  color: var(--accent-ink);
+  background-size: 100% 1px;
+}
+
+/* ══════════════════════════ 6. Quotes ══════════════════════════ */
+
+blockquote {
+  margin: 1.7em 0;
+  padding: 0.1em 0 0.1em 1.15em;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 2px 100%;
+  color: var(--ink-2);
+  font-family: var(--font-display);
+  font-size: 1.08em;
+  line-height: 1.65;
+  transition: background-image 160ms linear, color 160ms linear;
+}
+
+blockquote:hover {
+  background-image: linear-gradient(var(--accent-ink), var(--accent-ink));
+  color: var(--ink);
+}
+
+blockquote p:first-child { margin-top: 0; }
+blockquote p:last-child  { margin-bottom: 0; }
+blockquote strong { color: var(--ink); }
+
+/* A caret still blinking at the end of the last sentence. */
+blockquote > p:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 3px;
+  vertical-align: -0.12em;
+  background: var(--accent);
+  opacity: 0.7;
+  animation: pi-blink 1.15s steps(2, start) infinite;
+}
+
+/* ══════════════════════════ 7. Code ══════════════════════════ */
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.16em 0.36em;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--rule);
+  transition: border-color 180ms linear, background-color 180ms linear;
+}
+
+pre {
+  margin: 1.5em 0;
+  padding: 1.15em 1.3em;
+  background-color: var(--surface);
+  background-image: linear-gradient(90deg, var(--accent), var(--accent-ink));
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 2px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  line-height: 1.6;
+  transition: border-color var(--time) var(--ease);
+}
+
+pre code {
+  font-size: 0.86rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* ══════════════════════════ 8. Tables ══════════════════════════ */
+
+table {
+  width: 100%;
+  margin: 1.7em 0;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+}
+
+thead th {
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 0.5em 0.8em 0.7em;
+  border-bottom: 1px solid var(--ink-3);
+  white-space: nowrap;
+}
+
+td {
+  padding: 0.68em 0.8em;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: 0; }
+
+tbody tr {
+  transition: background-color 140ms linear;
+}
+
+tbody tr:hover { background: var(--accent-wash); }
+
+/* Accent rail slides down the first cell on row hover. */
+td:first-child { position: relative; }
+
+td:first-child::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 220ms var(--ease);
+}
+
+tbody tr:hover td:first-child::before { transform: scaleY(1); }
+
+/* ══════════════════════════ 9. Media ══════════════════════════ */
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.7em auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  transition: transform 320ms var(--ease), box-shadow 320ms var(--ease);
+}
+
+figure { margin: 1.7em 0; }
+figcaption {
+  font-size: 0.82rem;
+  color: var(--ink-3);
+  text-align: center;
+  margin-top: 0.6em;
+}
+
+/* ══════════════════════════ 10. Lists ══════════════════════════ */
+
+ul, ol {
+  margin: 0.9em 0;
+  padding-left: 1.35em;
+}
+
+li { margin: 0.32em 0; }
+li > p { margin: 0.4em 0; }
+li::marker { color: var(--ink-3); }
+
+/* ══════════════════════════ 10b. Ghost layer ══════════════════════════ */
+
+/* Italic is a whisper: soft until you touch it. */
+p em,
+li em,
+blockquote em,
+td em {
+  color: var(--ink-3);
+  filter: blur(0.45px);
+  transition: color 200ms linear, filter 220ms linear;
+}
+
+p em:hover,
+li em:hover,
+blockquote em:hover,
+td em:hover {
+  color: var(--ink);
+  filter: none;
+}
+
+/* A strike that is dissolving rather than crossed out. */
+s, del {
+  color: var(--ink-3);
+  text-decoration-color: var(--ink-3);
+  transition: color 180ms linear, text-decoration-color 180ms linear;
+}
+
+s:hover, del:hover {
+  color: var(--ink-2);
+  text-decoration-color: var(--accent);
+}
+
+/* ══════════════════════════ 10c. Mark, tasks, focus ══════════════════════════ */
+
+mark {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--ink);
+  padding: 0.05em 0.18em;
+  border-radius: 3px;
+  transition: background 160ms linear;
+}
+
+mark:hover {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.1em;
+  margin-right: 0.45em;
+  cursor: pointer;
+}
+
+li.task-list-item {
+  list-style: none;
+  margin-left: -1.2em;
+}
+
+a:focus-visible,
+summary:focus-visible,
+details:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* ══════════════════════════ 11. Callouts ══════════════════════════ */
+
+.callout {
+  margin: 1.7em 0;
+  padding: 0.95em 1.2em;
+  background: var(--accent-wash);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  transition: box-shadow var(--time) var(--ease),
+              border-color var(--time) var(--ease);
+}
+
+.callout-title {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin-bottom: 0.3em;
+}
+
+.callout p:last-child { margin-bottom: 0; }
+
+.callout--info    { border-left-color: var(--accent); }
+.callout--warning { border-left-color: var(--warn);   background: color-mix(in srgb, var(--warn) 8%, var(--paper)); }
+.callout--success { border-left-color: var(--ok);     background: color-mix(in srgb, var(--ok) 8%, var(--paper)); }
+.callout--danger  { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--paper)); }
+
+/* ══════════════════════════ 12. Folds ══════════════════════════ */
+
+details {
+  margin: 1.5em 0;
+  padding: 0.8em 1.1em;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  transition: border-color var(--time) var(--ease);
+}
+
+details:hover { border-color: var(--ink-3); }
+
+summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 550;
+  transition: transform 200ms var(--ease), color 180ms linear;
+}
+
+summary::-webkit-details-marker { display: none; }
+summary::marker { content: ""; }
+
+summary::before {
+  content: "\25B8";
+  color: var(--accent);
+  transition: transform 200ms var(--ease);
+}
+
+details[open] > summary::before { transform: rotate(90deg); }
+details[open] > summary { margin-bottom: 0.6em; }
+
+/* Closed fold keeps its title soft — a spoiler you have to reach for. */
+details:not([open]) > summary {
+  filter: blur(2.2px);
+  opacity: 0.72;
+  transition: filter 220ms linear, opacity 220ms linear, transform 200ms var(--ease);
+}
+
+details:not([open]) > summary:hover {
+  filter: none;
+  opacity: 1;
+  transform: translateX(4px);
+}
+
+details[open] > summary:hover {
+  transform: translateX(4px);
+}
+
+/* ══════════════════════════ 13. Footnotes ══════════════════════════ */
+
+.footnotes {
+  margin-top: 3.5em;
+  padding-top: 1.2em;
+  border-top: 1px solid var(--rule);
+  font-size: 0.86rem;
+  color: var(--ink-2);
+}
+
+.footnotes ol { padding-left: 1.2em; }
+
+/* ══════════════════════════ 14. Motion (screen only) ══════════════════════════ */
+
+@media screen {
+  /* Standalone pages: the rail on the left fills as you read. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-ink));
+    transform-origin: 50% 0;
+    transform: scaleY(0);
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  /* ── hover ── */
+  strong { transition: text-shadow 140ms linear; }
+
+  strong:hover {
+    animation: pi-glitch 460ms steps(1, end) 1;
+  }
+
+  code:hover {
+    border-color: var(--accent);
+    background: var(--accent-wash);
+  }
+
+  img:hover {
+    transform: translateY(-2px) scale(1.012);
+    box-shadow: 0 14px 38px -22px color-mix(in srgb, var(--ink) 60%, transparent);
+  }
+
+  li:hover::marker { color: var(--accent); }
+
+  h2:hover { color: var(--accent-ink); }
+  h3:hover { color: var(--accent-ink); }
+  summary:hover { color: var(--accent-ink); }
+
+  /* ── the scroll engine ──
+     Two animations per element, on different properties so they compose:
+       in  : opacity + translate, over the element's own entry
+       out : filter opacity, once it has left the top of the screen
+     Text is therefore fully legible the moment it is properly on screen,
+     and only the paragraphs you have already read go quiet. */
+  hr { animation: pi-draw 520ms var(--ease) both; }
+  h2 { animation: pi-in-h2 600ms var(--ease) both; }
+  blockquote { animation: pi-in-bar 620ms var(--ease) both; }
+  pre { animation: pi-in-pre 620ms var(--ease) both; }
+
+  h3, p, li, tbody tr, details, img, figure {
+    animation: pi-in 600ms var(--ease) both;
+  }
+
+  :target { animation: pi-target 1100ms var(--ease) 1; }
+
+  @keyframes pi-draw {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+
+  @keyframes pi-in {
+    from { opacity: 0; translate: 0 10px; }
+    to   { opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes pi-in-h2 {
+    from { background-size: 0% 1px; opacity: 0; translate: 0 6px; }
+    to   { background-size: 100% 1px; opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes pi-in-bar {
+    from { background-size: 2px 0; opacity: 0; translate: 0 8px; }
+    to   { background-size: 2px 100%; opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes pi-in-pre {
+    from { background-size: 0% 2px; opacity: 0; translate: 0 8px; }
+    to   { background-size: 100% 2px; opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes pi-out {
+    from { filter: opacity(1); }
+    to   { filter: opacity(var(--dim)); }
+  }
+
+  @keyframes pi-glitch {
+    0%   { text-shadow: 1px 0 var(--accent), -1px 0 var(--ink); }
+    25%  { text-shadow: -2px 0 var(--ink), 2px 0 var(--accent); }
+    50%  { text-shadow: 2px 0 var(--accent), -2px 0 var(--ink); }
+    75%  { text-shadow: -1px 0 var(--ink), 1px 0 var(--accent); }
+    100% { text-shadow: none; }
+  }
+
+  @keyframes pi-target {
+    from { background-color: var(--accent-wash); }
+    to   { background-color: transparent; }
+  }
+
+  @keyframes pi-blink {
+    to { opacity: 0; }
+  }
+
+  @keyframes pi-progress {
+    from { transform: scaleY(0); }
+    to   { transform: scaleY(1); }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    body::before {
+      animation: pi-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    hr {
+      animation: pi-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+
+    /* h2 is sticky, so it never exits: it arrives, grows its line, and stays
+       lit while you read the section under it. */
+    h2 {
+      animation: pi-in-h2 linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    blockquote {
+      animation: pi-in-bar linear both, pi-out linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 55%, exit 50% exit 100%;
+    }
+
+    pre {
+      animation: pi-in-pre linear both, pi-out linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 55%, exit 50% exit 100%;
+    }
+
+    h3, p, details, img, figure {
+      animation: pi-in linear both, pi-out linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 50%, exit 50% exit 100%;
+    }
+
+    /* Lists cascade: each item's fade starts a little later than the last. */
+    li {
+      animation: pi-in linear both, pi-out linear both;
+      animation-timeline: view(), view();
+    }
+
+    li:nth-child(1)   { animation-range: entry 0%  entry 35%, exit 50% exit 100%; }
+    li:nth-child(2)   { animation-range: entry 8%  entry 43%, exit 50% exit 100%; }
+    li:nth-child(3)   { animation-range: entry 16% entry 51%, exit 50% exit 100%; }
+    li:nth-child(4)   { animation-range: entry 24% entry 59%, exit 50% exit 100%; }
+    li:nth-child(5)   { animation-range: entry 32% entry 67%, exit 50% exit 100%; }
+    li:nth-child(n+6) { animation-range: entry 40% entry 75%, exit 50% exit 100%; }
+
+    /* Table rows cascade too. */
+    tbody tr {
+      animation: pi-in linear both, pi-out linear both;
+      animation-timeline: view(), view();
+    }
+
+    tbody tr:nth-child(1)   { animation-range: entry 0%  entry 40%, exit 50% exit 100%; }
+    tbody tr:nth-child(2)   { animation-range: entry 10% entry 50%, exit 50% exit 100%; }
+    tbody tr:nth-child(n+3) { animation-range: entry 20% entry 60%, exit 50% exit 100%; }
+  }
+}
+
+/* Motion is opt-in. The base state is the finished state, so `none` means
+   visible and still, never invisible. */
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  hr,
+  h2,
+  h3,
+  p,
+  li,
+  tbody tr,
+  blockquote,
+  pre,
+  details,
+  img,
+  figure,
+  :target,
+  strong:hover,
+  blockquote > p:last-child::after {
+    animation: none;
+  }
+
+  a, blockquote, pre, tbody tr, details, summary, summary::before,
+  .callout, code, img, mark, h2, h3, em, s, del, td:first-child::before {
+    transition: none;
+  }
+}
+
+/* Print / PDF gets the static version, colours kept. */
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body::before { display: none; }
+  html, body { background: #fff; color: #111; }
+  article { padding: 0; max-width: none; }
+  hr, h2, :target { animation: none; }
+  h2 { position: static; animation: none; background-size: 100% 1px; }
+  blockquote { background-size: 2px 100%; }
+  pre { background-size: 100% 2px; }
+  h3, p, li, tbody tr, details, img, figure { animation: none; }
+  blockquote > p:last-child::after { display: none; }
+  details:not([open]) > summary { filter: none; opacity: 1; }
+  em { filter: none; color: inherit; }
+  pre, .callout, img { border-color: #ccc; }
+  a { color: #111; background-size: 100% 1px; }
+  tbody tr:hover { background: none; }
+  h2 { break-after: avoid; }
+}
+
+/* site.css — the docs shell around a theme: sidebar + content grid.
+   Appended after theme.css by site.py. Same tokens, no new colours. */
+
+body {
+  margin: 0;
+}
+
+.site {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ── sidebar ── */
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 1.6rem 1.1rem 3rem;
+  border-right: 1px solid var(--rule);
+  background: var(--surface);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 1.1rem;
+}
+
+.sidebar .brand {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sidebar a {
+  color: var(--ink-2);
+  text-decoration: none;
+  padding: 0;
+  background-image: none;
+  background-size: auto;
+  transition: color 140ms linear;
+}
+
+.sidebar a:hover { color: var(--accent); background-size: auto; }
+
+.theme-switch {
+  display: inline-block;
+  margin: -0.55rem 0 1.1rem;
+  padding: 0.14rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+}
+
+.theme-switch:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.sidebar a.active { color: var(--accent-ink); font-weight: 600; }
+.sidebar .brand a { color: var(--ink); }
+
+.sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.65rem;
+  border-left: 1px solid var(--rule);
+}
+
+.sidebar li { margin: 0.14rem 0; }
+.sidebar li::marker { content: ""; }
+
+.nav-section { margin-top: 1.15rem; }
+
+.nav-section > .nav-dir {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 0.35rem;
+}
+
+.nav-section .nav-dir:hover { color: var(--accent); }
+.nav-section .nav-dir.active { color: var(--accent-ink); }
+
+.nav-num {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+.nav-link { display: block; padding: 0.1rem 0; }
+
+/* nested groups inside a section: quieter than a numbered section */
+.nav-section ul .nav-section { margin-top: 0.55rem; }
+
+.nav-section ul .nav-dir {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--ink-2);
+  margin-bottom: 0.15rem;
+}
+
+.nav-section ul ul {
+  padding-left: 0.45rem;
+  margin-top: 0.15rem;
+}
+
+/* ── content ── */
+main { min-width: 0; }
+
+/* Landing-page metadata line: no drop cap, no lead styling. */
+.site p.site-meta {
+  color: var(--ink-3);
+  font-size: 0.9rem;
+}
+
+.site p.site-meta::first-letter {
+  float: none;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+}
+
+.site article {
+  max-width: 70ch;
+  margin: 0 auto;
+  padding: 3.2rem 2rem 6rem;
+}
+
+.site h1 { max-width: 60ch; }
+
+.sections {
+  list-style: none;
+  padding: 0;
+  margin: 1.6rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.sections li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.75rem 0.2rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.sections .nav-num { font-size: 0.8rem; }
+
+/* ── narrow screens: sidebar collapses to a strip ── */
+/* desktop: the nav toggle only exists for narrow screens */
+.nav-toggle,
+.nav-toggle-label { display: none; }
+
+@media (max-width: 900px) {
+  .site { grid-template-columns: 1fr; }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: auto;
+    max-height: 100vh;
+    overflow-y: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+    padding: 0.85rem 1.1rem 0.7rem;
+  }
+
+  .sidebar-head { margin-bottom: 0.35rem; }
+
+  .nav-toggle { position: absolute; opacity: 0; pointer-events: none; }
+  .nav-toggle-label {
+    display: inline-flex;
+    align-items: center;
+    margin-left: auto;
+    padding: 0.16rem 0.55rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
+    color: var(--ink-2);
+    cursor: pointer;
+    vertical-align: 0.15em;
+  }
+  .nav-toggle-label:hover { color: var(--accent); border-color: var(--accent); }
+  .nav-toggle-label .toggle-close { display: none; }
+  .nav-toggle:checked ~ .sidebar-head .toggle-open { display: none; }
+  .nav-toggle:checked ~ .sidebar-head .toggle-close { display: inline; }
+
+  .theme-switch { margin: 0 0 0.2rem; }
+
+  /* closed by default; the label reveals the same tree the desktop shows */
+  .sidebar .nav { display: none; margin-top: 0.7rem; }
+  .nav-toggle:checked ~ .nav { display: block; }
+  .site article { padding: 1.8rem 1.2rem 4rem; }
+}
+
+/* Scrollbars follow the palette (Chromium/WebKit; Firefox uses scrollbar-color). */
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border-radius: 5px;
+  border: 2px solid var(--paper);
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+</style>
+</head>
+<body class="theme-dark">
+<div class="site">
+<aside class="sidebar"><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle contents"><div class="sidebar-head"><div class="brand"><a href="../../index.html">Beyond the Desktop</a></div><label for="nav-toggle" class="nav-toggle-label"><span class="toggle-open">☰ Contents</span><span class="toggle-close">✕ Close</span></label></div><a class="theme-switch" href="../../../light/02-development-environment/vs-code/setting-up-vs-code.html">☀ Light view</a><nav class="nav"><div class="nav-section"><span class="nav-dir"><span class="nav-num">00</span> READ ME FIRST</span><ul><li><a class="nav-link " href="../../00-read-me-first/how-to-learn-independently.html">How to Learn Independently</a></li><li><a class="nav-link " href="../../00-read-me-first/learning-roadmap.html">Learning Roadmap</a></li><li><a class="nav-link " href="../../00-read-me-first/welcome.html">Welcome</a></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">01</span> PYTHON</span><ul><li><div class="nav-section"><span class="nav-dir">Basics</span><ul><li><a class="nav-link " href="../../01-python/basics/conditions.html">Conditions</a></li><li><a class="nav-link " href="../../01-python/basics/data-structures.html">Data Structures</a></li><li><a class="nav-link " href="../../01-python/basics/functions.html">Functions</a></li><li><a class="nav-link " href="../../01-python/basics/how-python-runs-code.html">How Python Runs Code</a></li><li><a class="nav-link " href="../../01-python/basics/loops.html">Loops</a></li><li><a class="nav-link " href="../../01-python/basics/reading-errors.html">Reading Errors</a></li><li><a class="nav-link " href="../../01-python/basics/variables-and-data-types.html">Variables and Data Types</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Challenges</span><ul><li><a class="nav-link " href="../../01-python/challenges/challenges.html">Challenges</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Examples</span></div></li><li><div class="nav-section"><span class="nav-dir">Exercises</span><ul><li><a class="nav-link " href="../../01-python/exercises/exercises.html">Exercises</a></li><li><a class="nav-link " href="../../01-python/exercises/solutions.html">Solutions</a></li></ul></div></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">02</span> DEVELOPMENT ENVIRONMENT</span><ul><li><div class="nav-section"><span class="nav-dir">Extensions</span><ul><li><a class="nav-link " href="../extensions/recommended-extensions.html">Recommended Extensions</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Python Setup</span><ul><li><a class="nav-link " href="../python-setup/installing-python.html">Installing Python</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Terminal</span><ul><li><a class="nav-link " href="../terminal/command-reference.html">Command Reference</a></li><li><a class="nav-link " href="../terminal/terminal-basics.html">Terminal Basics</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">VS Code</span><ul><li><a class="nav-link " href="running-and-debugging.html">Running and Debugging</a></li><li><a class="nav-link  active" href="setting-up-vs-code.html">Setting Up VS Code</a></li></ul></div></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">03</span> GIT AND GITHUB</span><ul><li><div class="nav-section"><span class="nav-dir">Challenges</span><ul><li><a class="nav-link " href="../../03-git-and-github/challenges/challenges.html">Challenges</a></li><li><a class="nav-link " href="../../03-git-and-github/challenges/verification.html">Verification</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Documentation</span><ul><li><a class="nav-link " href="../../03-git-and-github/documentation/branches-and-merging.html">Branches and Merging</a></li><li><a class="nav-link " href="../../03-git-and-github/documentation/everyday-commands.html">Everyday Commands</a></li><li><a class="nav-link " href="../../03-git-and-github/documentation/getting-set-up.html">Getting Set Up</a></li><li><a class="nav-link " href="../../03-git-and-github/documentation/github-basics.html">GitHub Basics</a></li><li><a class="nav-link " href="../../03-git-and-github/documentation/recovering-from-mistakes.html">Recovering from Mistakes</a></li><li><a class="nav-link " href="../../03-git-and-github/documentation/what-git-is.html">What Git Is</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Reading</span><ul><li><a class="nav-link " href="../../03-git-and-github/reading/official-resources.html">Official Resources</a></li></ul></div></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">04</span> SCIENTIFIC PYTHON</span><ul><li><div class="nav-section"><span class="nav-dir">Matplotlib</span><ul><li><a class="nav-link " href="../../04-scientific-python/matplotlib/plotting.html">Plotting</a></li><li><a class="nav-link " href="../../04-scientific-python/matplotlib/reference.html">Reference</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">NumPy</span><ul><li><a class="nav-link " href="../../04-scientific-python/numpy/arrays.html">Arrays</a></li><li><a class="nav-link " href="../../04-scientific-python/numpy/reference.html">Reference</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Pandas</span><ul><li><a class="nav-link " href="../../04-scientific-python/pandas/dataframes.html">DataFrames</a></li><li><a class="nav-link " href="../../04-scientific-python/pandas/reference.html">Reference</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">SciPy</span><ul><li><a class="nav-link " href="../../04-scientific-python/scipy/reference.html">Reference</a></li><li><a class="nav-link " href="../../04-scientific-python/scipy/scipy.html">SciPy</a></li></ul></div></li><li><a class="nav-link " href="../../04-scientific-python/virtual-environments.html">Virtual Environments</a></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">05</span> OBJECT-ORIENTED PYTHON</span><ul><li><div class="nav-section"><span class="nav-dir">Examples</span><ul><li><a class="nav-link " href="../../05-object-oriented-python/examples/classes-and-objects.html">Classes and Objects</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Exercises</span><ul><li><a class="nav-link " href="../../05-object-oriented-python/exercises/exercises.html">Exercises</a></li><li><a class="nav-link " href="../../05-object-oriented-python/exercises/solutions.html">Solutions</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Reading</span><ul><li><a class="nav-link " href="../../05-object-oriented-python/reading/official-resources.html">Official Resources</a></li></ul></div></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">06</span> PROJECTS</span><ul><li><div class="nav-section"><span class="nav-dir">Her Projects</span><ul><li><a class="nav-link " href="../../06-projects/her-projects/project-template.html">Project Template</a></li><li><a class="nav-link " href="../../06-projects/her-projects/working-on-your-own-project.html">Working on Your Own Project</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Ideas</span><ul><li><a class="nav-link " href="../../06-projects/ideas/choosing-a-project.html">Choosing a Project</a></li><li><a class="nav-link " href="../../06-projects/ideas/project-ideas.html">Project Ideas</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Starter Project</span></div></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">07</span> LIBRARY</span><ul><li><div class="nav-section"><span class="nav-dir">Books</span><ul><li><a class="nav-link " href="../../07-library/books/books.html">Books</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Cheat Sheets</span><ul><li><a class="nav-link " href="../../07-library/cheat-sheets/geopandas.html">GeoPandas</a></li><li><a class="nav-link " href="../../07-library/cheat-sheets/markdown-for-notes.html">Markdown for Notes</a></li><li><a class="nav-link " href="../../07-library/cheat-sheets/python-packages.html">Python Packages</a></li><li><a class="nav-link " href="../../07-library/cheat-sheets/rasterio.html">Rasterio</a></li><li><a class="nav-link " href="../../07-library/cheat-sheets/sql.html">SQL</a></li><li><a class="nav-link " href="../../07-library/cheat-sheets/sqlite.html">SQLite</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Documentation</span><ul><li><a class="nav-link " href="../../07-library/documentation/documentation.html">Documentation</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Videos</span><ul><li><a class="nav-link " href="../../07-library/videos/videos.html">Videos</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Websites</span><ul><li><a class="nav-link " href="../../07-library/websites/websites.html">Websites</a></li></ul></div></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">08</span> A REAL NOTEBOOK</span><ul><li><a class="nav-link " href="../../08-a-real-notebook/1-learning-git.html">1 - Learning Git</a></li><li><div class="nav-section"><span class="nav-dir"><span class="nav-num">2</span> Python Journey</span><ul><li><div class="nav-section"><span class="nav-dir">90 Day Challenge</span><ul><li><a class="nav-link " href="../../08-a-real-notebook/2-python-journey/90-day-challenge/progress-tracker.html">progress_tracker</a></li><li><div class="nav-section"><span class="nav-dir">Projects</span></div></li></ul></div></li><li><a class="nav-link " href="../../08-a-real-notebook/2-python-journey/errors.html">ERRORS</a></li><li><div class="nav-section"><span class="nav-dir">Projects</span><ul><li><div class="nav-section"><span class="nav-dir">HydraulicAnalyzer</span></div></li><li><div class="nav-section"><span class="nav-dir">Hydro Risk Pipeline</span><ul><li><div class="nav-section"><span class="nav-dir">reports</span><ul><li><a class="nav-link " href="../../08-a-real-notebook/2-python-journey/projects/hydro-risk-pipeline/reports/flood-risk-report.html">flood_risk_report</a></li></ul></div></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">open-channel</span></div></li><li><div class="nav-section"><span class="nav-dir">pulse engine</span></div></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Subprocess</span><ul><li><a class="nav-link " href="../../08-a-real-notebook/2-python-journey/subprocess/important-command.html">important command</a></li></ul></div></li></ul></div></li><li><a class="nav-link " href="../../08-a-real-notebook/3-the-book-behind-the-basics.html">3 - The book behind the basics</a></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">09</span> CULTURE</span><ul><li><a class="nav-link " href="../../09-culture/my-rules.html">My Rules</a></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">10</span> YOUR MACHINE</span><ul><li><a class="nav-link " href="../../10-your-machine/1-why-the-terminal.html">1 - Why the terminal</a></li><li><a class="nav-link " href="../../10-your-machine/2-setting-it-up.html">2 - Setting it up</a></li><li><a class="nav-link " href="../../10-your-machine/3-your-first-agent.html">3 - Your first agent</a></li></ul></div></nav></aside>
+<main><article>
+<h1 id="setting-up-vs-code">Setting Up VS Code</h1>
+<h2 id="objective">Objective</h2>
+<p>Have an editor that can open a project folder, show Python files, and
+run them with the Python interpreter you installed.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<p>Python 3 installed and verified as in <a
+href="../python-setup/installing-python.html">Installing Python</a>. A
+small <code>.py</code> file to run — any of the <a
+href="../../01-python/examples/index.html">examples</a> will do.</p>
+<h2 id="what-an-editor-is-and-why-it-is-separate">What an editor is, and
+why it is separate</h2>
+<p>An <strong>editor</strong> writes and displays text. An
+<strong>interpreter</strong> executes that text. VS Code does not run
+Python by itself; it asks an interpreter to do so and shows the results.
+Keeping those roles separate explains most setup problems: installing an
+extension does not install Python, and having Python does not tell the
+editor which copy to use.</p>
+<h2 id="setup">Setup</h2>
+<p>Install VS Code from <a
+href="https://code.visualstudio.com/">code.visualstudio.com</a>. The
+site detects your operating system; otherwise choose the version for
+Windows, macOS, or Linux. Open the installed application.</p>
+<h2 id="step-by-step-instructions">Step-by-step instructions</h2>
+<h3 id="open-a-folder-not-a-single-file">1. Open a folder, not a single
+file</h3>
+<p>Use <strong>File → Open Folder…</strong> and select
+<code>01 - PYTHON</code> from this learning environment (or a folder of
+your own).</p>
+<p>A folder is the unit of work. When VS Code opens a folder, the
+Explorer shows all its files, searches cover the whole folder, and
+terminal commands start there. Opening a single file works, but you lose
+that context.</p>
+<h3 id="find-the-three-main-areas">2. Find the three main areas</h3>
+<ul>
+<li><strong>Explorer</strong> (left): the files and folders in the open
+folder.</li>
+<li><strong>Editor</strong> (centre): where you type.</li>
+<li><strong>Integrated terminal</strong> (bottom): a terminal inside the
+window, opened with
+Ctrl+<code>(backtick). It starts in the open folder, which saves you from typing</code>cd`
+every time.</li>
+</ul>
+<p>You can hide and show side areas from the View menu. A clean window
+is easier to think in than one full of panels.</p>
+<h3 id="create-and-save-a-file">3. Create and save a file</h3>
+<p>In the Explorer, create a file named <code>hello.py</code> and
+type:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Hello from VS Code&quot;</span>)</span></code></pre></div>
+<p>Save it with Ctrl+S (Cmd+S on macOS). Python reads the saved file on
+disk, not the unsaved buffer in the editor — an unsaved change is
+invisible to the interpreter.</p>
+<h3 id="install-the-python-extension">4. Install the Python
+extension</h3>
+<p>Open the Extensions view with Ctrl+Shift+X (Cmd+Shift+X on macOS),
+search for <code>Python</code>, and install the extension published by
+<strong>Microsoft</strong>. An <strong>extension</strong> is an add-on
+that teaches the editor about a language: syntax colours, completions,
+and how to start Python. Check the publisher before installing; names
+are not unique.</p>
+<p>The Python extension also brings Pylance, which provides code
+completions and information about functions as you hover over them.</p>
+<h3 id="select-the-interpreter">5. Select the interpreter</h3>
+<p>Press Ctrl+Shift+P (Cmd+Shift+P) to open the <strong>Command
+Palette</strong>, type <code>Python: Select Interpreter</code>, and
+choose the Python 3 installation you verified earlier.</p>
+<p>If several appear, pick the one matching the version from
+<code>py --version</code> or <code>python3 --version</code>. This step
+answers the question “which Python should VS Code run?” If you skip it,
+the editor guesses — sometimes correctly, sometimes not.</p>
+<h3 id="run-the-file">6. Run the file</h3>
+<p>Use the Run button in the top-right corner, or <strong>Run → Run
+Without Debugging</strong>. The output appears in the integrated
+terminal. You can also run the same file by typing the command yourself
+there:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> hello.py          <span class="co"># Windows</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> hello.py     <span class="co"># macOS / Linux</span></span></code></pre></div>
+<p>All three routes call the same interpreter. The button is a
+convenience; the command shows you what is actually happening. When
+something fails, prefer the command — its output is easier to read and
+share.</p>
+<h2 id="explanation-of-important-decisions">Explanation of important
+decisions</h2>
+<ul>
+<li><strong>Folder over file:</strong> most real programs consist of
+several files that refer to each other. Working from a folder matches
+that reality from the start.</li>
+<li><strong>Explicit interpreter:</strong> Python installations are not
+interchangeable. Choosing one removes ambiguity.</li>
+<li><strong>One essential extension:</strong> the Python extension
+provides the link between editor and interpreter. Other extensions can
+wait until you need them.</li>
+<li><strong>Terminal inside the editor:</strong> it is the same shell as
+a standalone terminal, just opened in your project folder. Nothing is
+hidden or special about it.</li>
+</ul>
+<h2 id="expected-result">Expected result</h2>
+<p>Running <code>hello.py</code> prints <code>Hello from VS Code</code>
+in the integrated terminal. The Explorer shows the files in the open
+folder, and the status bar shows the selected Python version.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run button does nothing</td>
+<td>The Python extension may not be installed, or no interpreter is
+selected.</td>
+</tr>
+<tr>
+<td>Terminal says <code>command not found</code></td>
+<td>The interpreter command differs on your system; see <a
+href="../python-setup/installing-python.html">Installing
+Python</a>.</td>
+</tr>
+<tr>
+<td>Old output after editing</td>
+<td>Save the file, then run again.</td>
+</tr>
+<tr>
+<td>Terminal opens in the wrong folder</td>
+<td>Check the prompt and use <code>cd</code> to move into the project
+folder.</td>
+</tr>
+<tr>
+<td>Interpreter list is empty</td>
+<td>Python is not installed, or VS Code was opened before installation.
+Restart VS Code.</td>
+</tr>
+<tr>
+<td>Red squiggles under valid code</td>
+<td>Check which interpreter is selected; Pylance uses it to understand
+your code.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="independent-challenge">Independent challenge</h2>
+<p>Open the <a
+href="../../01-python/examples/index.html"><code>01 - PYTHON/Examples</code></a>
+folder in VS Code. Run all three files using the Run button, then run
+one of them again by typing the command in the integrated terminal.
+Change one line in <code>01_variables_and_output.py</code>, save, and
+run it both ways. Write down which approach made it easier to see what
+happened.</p>
+<h2 id="if-you-prefer-another-editor">If you prefer another editor</h2>
+<p>The ideas here transfer: an editor writes files, an interpreter runs
+them, extensions add language support, and a terminal gives direct
+access. PyCharm, Neovim, Sublime Text, and others implement the same
+roles differently. The official <a
+href="https://code.visualstudio.com/docs/python/python-tutorial">VS Code
+Python tutorial</a> is written for this editor, but its concepts —
+selecting an interpreter, running a file, debugging — are not VS
+Code-specific.</p>
+
+</article></main>
+</div>
+</body>
+</html>

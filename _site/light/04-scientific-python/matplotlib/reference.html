@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matplotlib Cheat Sheet — Data Analyst, Hydrology & Engineering Reference — Beyond the Desktop</title>
+<style>
+/*  paper-ink — a reading theme for learning notes and shared vaults.
+ *
+ *  Layer 1  Paper & Ink : warm paper, near-black ink, one cobalt accent.
+ *  Layer 2  Chapter     : sticky headings, counters, stagger, past dims.
+ *  Layer 3  Lantern     : hover lifts, centre-out links, row rails.
+ *  Layer 4  Ghost       : whisper italics, dissolving strikes, blink caret.
+ *  Layer 5  Book        : drop cap, ornament rule, hanging punctuation.
+ *
+ *  Works as: Obsidian snippet (maps onto Obsidian's own variables),
+ *  standalone HTML, or kaze's injected CSS.
+ */
+
+/* ══════════════════════════ 1. Tokens ══════════════════════════ */
+
+:root,
+.theme-light {
+  --paper:        #faf8f5;
+  --surface:      #f3f0ea;
+  --surface-2:    #ece8e0;
+  --ink:          #16181d;
+  --ink-2:        #454a55;
+  --ink-3:        #7d838f;
+  --rule:         #e2ddd4;
+  --accent:       #2f5be2;
+  --accent-ink:   #1d3fa3;
+  --accent-wash:  #eaefff;
+  --ok:           #0f766e;
+  --warn:         #a55a08;
+  --danger:       #b3261e;
+
+  --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype",
+                  "Liberation Serif", Georgia, "DejaVu Serif", serif;
+  --font-body:    "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+                  "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
+  --font-mono:    "JetBrains Mono", "Cascadia Mono", "SFMono-Regular",
+                  Consolas, "DejaVu Sans Mono", monospace;
+
+  --radius:   10px;
+  --radius-s: 5px;
+  --measure:  70ch;
+  --time:     420ms;
+  --ease:     cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dim:      0.55;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:        #0e1014;
+    --surface:      #161920;
+    --surface-2:    #1d212a;
+    --ink:          #e4e7ec;
+    --ink-2:        #a7adb8;
+    --ink-3:        #6d7480;
+    --rule:         #262a33;
+    --accent:       #7c9cff;
+    --accent-ink:   #b3c6ff;
+    --accent-wash:  #17203a;
+    --ok:           #4fd1c0;
+    --warn:         #e8b35c;
+    --danger:       #ff8a80;
+  }
+}
+
+/* Obsidian sets .theme-light / .theme-dark on body. Declared after the media
+   query so the class wins over the OS setting. */
+.theme-light {
+  --paper:        #faf8f5;
+  --surface:      #f3f0ea;
+  --surface-2:    #ece8e0;
+  --ink:          #16181d;
+  --ink-2:        #454a55;
+  --ink-3:        #7d838f;
+  --rule:         #e2ddd4;
+  --accent:       #2f5be2;
+  --accent-ink:   #1d3fa3;
+  --accent-wash:  #eaefff;
+  --ok:           #0f766e;
+  --warn:         #a55a08;
+  --danger:       #b3261e;
+}
+
+.theme-light { color-scheme: light; }
+
+.theme-dark {
+  color-scheme: dark;
+  --paper:        #0e1014;
+  --surface:      #161920;
+  --surface-2:    #1d212a;
+  --ink:          #e4e7ec;
+  --ink-2:        #a7adb8;
+  --ink-3:        #6d7480;
+  --rule:         #262a33;
+  --accent:       #7c9cff;
+  --accent-ink:   #b3c6ff;
+  --accent-wash:  #17203a;
+  --ok:           #4fd1c0;
+  --warn:         #e8b35c;
+  --danger:       #ff8a80;
+}
+
+/* Map the same tokens onto Obsidian's names, so the app chrome follows.
+   Outside Obsidian these variables are simply unused. */
+.theme-light,
+.theme-dark {
+  --background-primary:         var(--paper);
+  --background-primary-alt:     var(--surface);
+  --background-secondary:       var(--surface);
+  --background-secondary-alt:   var(--surface-2);
+  --text-normal:                var(--ink);
+  --text-muted:                 var(--ink-2);
+  --text-faint:                 var(--ink-3);
+  --text-accent:                var(--accent);
+  --text-accent-hover:          var(--accent-ink);
+  --interactive-accent:         var(--accent);
+  --interactive-accent-hover:   var(--accent-ink);
+  --interactive-normal:         var(--surface);
+  --interactive-hover:          var(--surface-2);
+  --background-modifier-border: var(--rule);
+  --background-modifier-hover:  var(--accent-wash);
+  --text-selection:             var(--accent-wash);
+  --font-text:                  var(--font-body);
+  --font-monospace:             var(--font-mono);
+  --font-interface:             var(--font-body);
+}
+
+/* ══════════════════════════ 2. Page ══════════════════════════ */
+
+html {
+  background: var(--paper);
+  scrollbar-color: var(--ink-3) transparent;
+  scrollbar-width: thin;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+article,
+.markdown-preview-view {
+  counter-reset: chapter;
+}
+
+article {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 4.5rem 1.5rem 6rem;
+}
+
+/* ══════════════════════════ 3. Type ══════════════════════════ */
+
+h1, h2, h3, h4 {
+  color: var(--ink);
+  line-height: 1.18;
+  margin: 0;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 1.5rem + 2.2vw, 3rem);
+  letter-spacing: -0.022em;
+  margin-bottom: 0.5em;
+}
+
+/* Chapter heading: sticky while its text scrolls past, numbered 01, 02, … */
+h2 {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  counter-increment: chapter;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 1.85rem);
+  letter-spacing: -0.012em;
+  margin: 2.2em 0 0.7em;
+  padding: 0.85em 0 0.35em;
+  background-color: var(--paper);
+  background-image: linear-gradient(to right, var(--rule) 0 100%);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 1px;
+  scroll-margin-top: 6rem;
+  transition: color 180ms linear;
+}
+
+h2::before {
+  content: counter(chapter, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: 0.64em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-right: 0.7em;
+  vertical-align: 0.12em;
+}
+
+h3 {
+  font-family: var(--font-body);
+  font-weight: 650;
+  font-size: 1.08rem;
+  letter-spacing: -0.005em;
+  margin: 1.9em 0 0.5em;
+  transition: color 180ms linear;
+}
+
+h4 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.76rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 1.8em 0 0.45em;
+}
+
+p {
+  margin: 0.95em 0;
+  hanging-punctuation: first last;
+}
+
+/* The paragraph after the title is the lead, and it opens with a drop cap. */
+h1 + p {
+  font-size: 1.18em;
+  line-height: 1.6;
+  color: var(--ink-2);
+  margin-bottom: 1.4em;
+}
+
+h1 + p::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 3.1em;
+  line-height: 0.82;
+  padding: 0.06em 0.1em 0 0;
+  color: var(--accent);
+}
+
+strong { font-weight: 650; }
+em { font-style: italic; }
+
+small {
+  font-size: 0.86em;
+  color: var(--ink-2);
+}
+
+/* ══════════════════════════ 4. Rule ornament ══════════════════════════ */
+
+hr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  height: 8px;
+  margin: 3.4rem auto;
+  border: 0;
+  background-color: transparent;
+  background-image: radial-gradient(circle at center,
+    var(--accent) 0 2.4px, transparent 3px);
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  background-size: 8px 8px;
+  opacity: 0.85;
+  transform-origin: 50% 50%;
+}
+
+hr::before,
+hr::after {
+  content: "";
+  flex: 0 0 3.2rem;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--rule) 55%, var(--rule));
+}
+
+hr::after { transform: scaleX(-1); }
+
+/* ══════════════════════════ 5. Links ══════════════════════════ */
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  padding-bottom: 0.06em;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 50% 100%;
+  background-size: 0% 1px;
+  transition: background-size 240ms var(--ease), color 160ms linear;
+}
+
+a:hover {
+  color: var(--accent-ink);
+  background-size: 100% 1px;
+}
+
+/* ══════════════════════════ 6. Quotes ══════════════════════════ */
+
+blockquote {
+  margin: 1.7em 0;
+  padding: 0.1em 0 0.1em 1.15em;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 2px 100%;
+  color: var(--ink-2);
+  font-family: var(--font-display);
+  font-size: 1.08em;
+  line-height: 1.65;
+  transition: background-image 160ms linear, color 160ms linear;
+}
+
+blockquote:hover {
+  background-image: linear-gradient(var(--accent-ink), var(--accent-ink));
+  color: var(--ink);
+}
+
+blockquote p:first-child { margin-top: 0; }
+blockquote p:last-child  { margin-bottom: 0; }
+blockquote strong { color: var(--ink); }
+
+/* A caret still blinking at the end of the last sentence. */
+blockquote > p:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 3px;
+  vertical-align: -0.12em;
+  background: var(--accent);
+  opacity: 0.7;
+  animation: pi-blink 1.15s steps(2, start) infinite;
+}
+
+/* ══════════════════════════ 7. Code ══════════════════════════ */
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.16em 0.36em;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--rule);
+  transition: border-color 180ms linear, background-color 180ms linear;
+}
+
+pre {
+  margin: 1.5em 0;
+  padding: 1.15em 1.3em;
+  background-color: var(--surface);
+  background-image: linear-gradient(90deg, var(--accent), var(--accent-ink));
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 2px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  line-height: 1.6;
+  transition: border-color var(--time) var(--ease);
+}
+
+pre code {
+  font-size: 0.86rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* ══════════════════════════ 8. Tables ══════════════════════════ */
+
+table {
+  width: 100%;
+  margin: 1.7em 0;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+}
+
+thead th {
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 0.5em 0.8em 0.7em;
+  border-bottom: 1px solid var(--ink-3);
+  white-space: nowrap;
+}
+
+td {
+  padding: 0.68em 0.8em;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: 0; }
+
+tbody tr {
+  transition: background-color 140ms linear;
+}
+
+tbody tr:hover { background: var(--accent-wash); }
+
+/* Accent rail slides down the first cell on row hover. */
+td:first-child { position: relative; }
+
+td:first-child::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 220ms var(--ease);
+}
+
+tbody tr:hover td:first-child::before { transform: scaleY(1); }
+
+/* ══════════════════════════ 9. Media ══════════════════════════ */
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.7em auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  transition: transform 320ms var(--ease), box-shadow 320ms var(--ease);
+}
+
+figure { margin: 1.7em 0; }
+figcaption {
+  font-size: 0.82rem;
+  color: var(--ink-3);
+  text-align: center;
+  margin-top: 0.6em;
+}
+
+/* ══════════════════════════ 10. Lists ══════════════════════════ */
+
+ul, ol {
+  margin: 0.9em 0;
+  padding-left: 1.35em;
+}
+
+li { margin: 0.32em 0; }
+li > p { margin: 0.4em 0; }
+li::marker { color: var(--ink-3); }
+
+/* ══════════════════════════ 10b. Ghost layer ══════════════════════════ */
+
+/* Italic is a whisper: soft until you touch it. */
+p em,
+li em,
+blockquote em,
+td em {
+  color: var(--ink-3);
+  filter: blur(0.45px);
+  transition: color 200ms linear, filter 220ms linear;
+}
+
+p em:hover,
+li em:hover,
+blockquote em:hover,
+td em:hover {
+  color: var(--ink);
+  filter: none;
+}
+
+/* A strike that is dissolving rather than crossed out. */
+s, del {
+  color: var(--ink-3);
+  text-decoration-color: var(--ink-3);
+  transition: color 180ms linear, text-decoration-color 180ms linear;
+}
+
+s:hover, del:hover {
+  color: var(--ink-2);
+  text-decoration-color: var(--accent);
+}
+
+/* ══════════════════════════ 10c. Mark, tasks, focus ══════════════════════════ */
+
+mark {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--ink);
+  padding: 0.05em 0.18em;
+  border-radius: 3px;
+  transition: background 160ms linear;
+}
+
+mark:hover {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.1em;
+  margin-right: 0.45em;
+  cursor: pointer;
+}
+
+li.task-list-item {
+  list-style: none;
+  margin-left: -1.2em;
+}
+
+a:focus-visible,
+summary:focus-visible,
+details:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* ══════════════════════════ 11. Callouts ══════════════════════════ */
+
+.callout {
+  margin: 1.7em 0;
+  padding: 0.95em 1.2em;
+  background: var(--accent-wash);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  transition: box-shadow var(--time) var(--ease),
+              border-color var(--time) var(--ease);
+}
+
+.callout-title {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin-bottom: 0.3em;
+}
+
+.callout p:last-child { margin-bottom: 0; }
+
+.callout--info    { border-left-color: var(--accent); }
+.callout--warning { border-left-color: var(--warn);   background: color-mix(in srgb, var(--warn) 8%, var(--paper)); }
+.callout--success { border-left-color: var(--ok);     background: color-mix(in srgb, var(--ok) 8%, var(--paper)); }
+.callout--danger  { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--paper)); }
+
+/* ══════════════════════════ 12. Folds ══════════════════════════ */
+
+details {
+  margin: 1.5em 0;
+  padding: 0.8em 1.1em;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  transition: border-color var(--time) var(--ease);
+}
+
+details:hover { border-color: var(--ink-3); }
+
+summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 550;
+  transition: transform 200ms var(--ease), color 180ms linear;
+}
+
+summary::-webkit-details-marker { display: none; }
+summary::marker { content: ""; }
+
+summary::before {
+  content: "\25B8";
+  color: var(--accent);
+  transition: transform 200ms var(--ease);
+}
+
+details[open] > summary::before { transform: rotate(90deg); }
+details[open] > summary { margin-bottom: 0.6em; }
+
+/* Closed fold keeps its title soft — a spoiler you have to reach for. */
+details:not([open]) > summary {
+  filter: blur(2.2px);
+  opacity: 0.72;
+  transition: filter 220ms linear, opacity 220ms linear, transform 200ms var(--ease);
+}
+
+details:not([open]) > summary:hover {
+  filter: none;
+  opacity: 1;
+  transform: translateX(4px);
+}
+
+details[open] > summary:hover {
+  transform: translateX(4px);
+}
+
+/* ══════════════════════════ 13. Footnotes ══════════════════════════ */
+
+.footnotes {
+  margin-top: 3.5em;
+  padding-top: 1.2em;
+  border-top: 1px solid var(--rule);
+  font-size: 0.86rem;
+  color: var(--ink-2);
+}
+
+.footnotes ol { padding-left: 1.2em; }
+
+/* ══════════════════════════ 14. Motion (screen only) ══════════════════════════ */
+
+@media screen {
+  /* Standalone pages: the rail on the left fills as you read. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-ink));
+    transform-origin: 50% 0;
+    transform: scaleY(0);
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  /* ── hover ── */
+  strong { transition: text-shadow 140ms linear; }
+
+  strong:hover {
+    animation: pi-glitch 460ms steps(1, end) 1;
+  }
+
+  code:hover {
+    border-color: var(--accent);
+    background: var(--accent-wash);
+  }
+
+  img:hover {
+    transform: translateY(-2px) scale(1.012);
+    box-shadow: 0 14px 38px -22px color-mix(in srgb, var(--ink) 60%, transparent);
+  }
+
+  li:hover::marker { color: var(--accent); }
+
+  h2:hover { color: var(--accent-ink); }
+  h3:hover { color: var(--accent-ink); }
+  summary:hover { color: var(--accent-ink); }
+
+  /* ── the scroll engine ──
+     Two animations per element, on different properties so they compose:
+       in  : opacity + translate, over the element's own entry
+       out : filter opacity, once it has left the top of the screen
+     Text is therefore fully legible the moment it is properly on screen,
+     and only the paragraphs you have already read go quiet. */
+  hr { animation: pi-draw 520ms var(--ease) both; }
+  h2 { animation: pi-in-h2 600ms var(--ease) both; }
+  blockquote { animation: pi-in-bar 620ms var(--ease) both; }
+  pre { animation: pi-in-pre 620ms var(--ease) both; }
+
+  h3, p, li, tbody tr, details, img, figure {
+    animation: pi-in 600ms var(--ease) both;
+  }
+
+  :target { animation: pi-target 1100ms var(--ease) 1; }
+
+  @keyframes pi-draw {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+
+  @keyframes pi-in {
+    from { opacity: 0; translate: 0 10px; }
+    to   { opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes pi-in-h2 {
+    from { background-size: 0% 1px; opacity: 0; translate: 0 6px; }
+    to   { background-size: 100% 1px; opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes pi-in-bar {
+    from { background-size: 2px 0; opacity: 0; translate: 0 8px; }
+    to   { background-size: 2px 100%; opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes pi-in-pre {
+    from { background-size: 0% 2px; opacity: 0; translate: 0 8px; }
+    to   { background-size: 100% 2px; opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes pi-out {
+    from { filter: opacity(1); }
+    to   { filter: opacity(var(--dim)); }
+  }
+
+  @keyframes pi-glitch {
+    0%   { text-shadow: 1px 0 var(--accent), -1px 0 var(--ink); }
+    25%  { text-shadow: -2px 0 var(--ink), 2px 0 var(--accent); }
+    50%  { text-shadow: 2px 0 var(--accent), -2px 0 var(--ink); }
+    75%  { text-shadow: -1px 0 var(--ink), 1px 0 var(--accent); }
+    100% { text-shadow: none; }
+  }
+
+  @keyframes pi-target {
+    from { background-color: var(--accent-wash); }
+    to   { background-color: transparent; }
+  }
+
+  @keyframes pi-blink {
+    to { opacity: 0; }
+  }
+
+  @keyframes pi-progress {
+    from { transform: scaleY(0); }
+    to   { transform: scaleY(1); }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    body::before {
+      animation: pi-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    hr {
+      animation: pi-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+
+    /* h2 is sticky, so it never exits: it arrives, grows its line, and stays
+       lit while you read the section under it. */
+    h2 {
+      animation: pi-in-h2 linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    blockquote {
+      animation: pi-in-bar linear both, pi-out linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 55%, exit 50% exit 100%;
+    }
+
+    pre {
+      animation: pi-in-pre linear both, pi-out linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 55%, exit 50% exit 100%;
+    }
+
+    h3, p, details, img, figure {
+      animation: pi-in linear both, pi-out linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 50%, exit 50% exit 100%;
+    }
+
+    /* Lists cascade: each item's fade starts a little later than the last. */
+    li {
+      animation: pi-in linear both, pi-out linear both;
+      animation-timeline: view(), view();
+    }
+
+    li:nth-child(1)   { animation-range: entry 0%  entry 35%, exit 50% exit 100%; }
+    li:nth-child(2)   { animation-range: entry 8%  entry 43%, exit 50% exit 100%; }
+    li:nth-child(3)   { animation-range: entry 16% entry 51%, exit 50% exit 100%; }
+    li:nth-child(4)   { animation-range: entry 24% entry 59%, exit 50% exit 100%; }
+    li:nth-child(5)   { animation-range: entry 32% entry 67%, exit 50% exit 100%; }
+    li:nth-child(n+6) { animation-range: entry 40% entry 75%, exit 50% exit 100%; }
+
+    /* Table rows cascade too. */
+    tbody tr {
+      animation: pi-in linear both, pi-out linear both;
+      animation-timeline: view(), view();
+    }
+
+    tbody tr:nth-child(1)   { animation-range: entry 0%  entry 40%, exit 50% exit 100%; }
+    tbody tr:nth-child(2)   { animation-range: entry 10% entry 50%, exit 50% exit 100%; }
+    tbody tr:nth-child(n+3) { animation-range: entry 20% entry 60%, exit 50% exit 100%; }
+  }
+}
+
+/* Motion is opt-in. The base state is the finished state, so `none` means
+   visible and still, never invisible. */
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  hr,
+  h2,
+  h3,
+  p,
+  li,
+  tbody tr,
+  blockquote,
+  pre,
+  details,
+  img,
+  figure,
+  :target,
+  strong:hover,
+  blockquote > p:last-child::after {
+    animation: none;
+  }
+
+  a, blockquote, pre, tbody tr, details, summary, summary::before,
+  .callout, code, img, mark, h2, h3, em, s, del, td:first-child::before {
+    transition: none;
+  }
+}
+
+/* Print / PDF gets the static version, colours kept. */
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body::before { display: none; }
+  html, body { background: #fff; color: #111; }
+  article { padding: 0; max-width: none; }
+  hr, h2, :target { animation: none; }
+  h2 { position: static; animation: none; background-size: 100% 1px; }
+  blockquote { background-size: 2px 100%; }
+  pre { background-size: 100% 2px; }
+  h3, p, li, tbody tr, details, img, figure { animation: none; }
+  blockquote > p:last-child::after { display: none; }
+  details:not([open]) > summary { filter: none; opacity: 1; }
+  em { filter: none; color: inherit; }
+  pre, .callout, img { border-color: #ccc; }
+  a { color: #111; background-size: 100% 1px; }
+  tbody tr:hover { background: none; }
+  h2 { break-after: avoid; }
+}
+
+/* site.css — the docs shell around a theme: sidebar + content grid.
+   Appended after theme.css by site.py. Same tokens, no new colours. */
+
+body {
+  margin: 0;
+}
+
+.site {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ── sidebar ── */
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 1.6rem 1.1rem 3rem;
+  border-right: 1px solid var(--rule);
+  background: var(--surface);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 1.1rem;
+}
+
+.sidebar .brand {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sidebar a {
+  color: var(--ink-2);
+  text-decoration: none;
+  padding: 0;
+  background-image: none;
+  background-size: auto;
+  transition: color 140ms linear;
+}
+
+.sidebar a:hover { color: var(--accent); background-size: auto; }
+
+.theme-switch {
+  display: inline-block;
+  margin: -0.55rem 0 1.1rem;
+  padding: 0.14rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+}
+
+.theme-switch:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.sidebar a.active { color: var(--accent-ink); font-weight: 600; }
+.sidebar .brand a { color: var(--ink); }
+
+.sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.65rem;
+  border-left: 1px solid var(--rule);
+}
+
+.sidebar li { margin: 0.14rem 0; }
+.sidebar li::marker { content: ""; }
+
+.nav-section { margin-top: 1.15rem; }
+
+.nav-section > .nav-dir {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 0.35rem;
+}
+
+.nav-section .nav-dir:hover { color: var(--accent); }
+.nav-section .nav-dir.active { color: var(--accent-ink); }
+
+.nav-num {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+.nav-link { display: block; padding: 0.1rem 0; }
+
+/* nested groups inside a section: quieter than a numbered section */
+.nav-section ul .nav-section { margin-top: 0.55rem; }
+
+.nav-section ul .nav-dir {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--ink-2);
+  margin-bottom: 0.15rem;
+}
+
+.nav-section ul ul {
+  padding-left: 0.45rem;
+  margin-top: 0.15rem;
+}
+
+/* ── content ── */
+main { min-width: 0; }
+
+/* Landing-page metadata line: no drop cap, no lead styling. */
+.site p.site-meta {
+  color: var(--ink-3);
+  font-size: 0.9rem;
+}
+
+.site p.site-meta::first-letter {
+  float: none;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+}
+
+.site article {
+  max-width: 70ch;
+  margin: 0 auto;
+  padding: 3.2rem 2rem 6rem;
+}
+
+.site h1 { max-width: 60ch; }
+
+.sections {
+  list-style: none;
+  padding: 0;
+  margin: 1.6rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.sections li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.75rem 0.2rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.sections .nav-num { font-size: 0.8rem; }
+
+/* ── narrow screens: sidebar collapses to a strip ── */
+/* desktop: the nav toggle only exists for narrow screens */
+.nav-toggle,
+.nav-toggle-label { display: none; }
+
+@media (max-width: 900px) {
+  .site { grid-template-columns: 1fr; }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: auto;
+    max-height: 100vh;
+    overflow-y: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+    padding: 0.85rem 1.1rem 0.7rem;
+  }
+
+  .sidebar-head { margin-bottom: 0.35rem; }
+
+  .nav-toggle { position: absolute; opacity: 0; pointer-events: none; }
+  .nav-toggle-label {
+    display: inline-flex;
+    align-items: center;
+    margin-left: auto;
+    padding: 0.16rem 0.55rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
+    color: var(--ink-2);
+    cursor: pointer;
+    vertical-align: 0.15em;
+  }
+  .nav-toggle-label:hover { color: var(--accent); border-color: var(--accent); }
+  .nav-toggle-label .toggle-close { display: none; }
+  .nav-toggle:checked ~ .sidebar-head .toggle-open { display: none; }
+  .nav-toggle:checked ~ .sidebar-head .toggle-close { display: inline; }
+
+  .theme-switch { margin: 0 0 0.2rem; }
+
+  /* closed by default; the label reveals the same tree the desktop shows */
+  .sidebar .nav { display: none; margin-top: 0.7rem; }
+  .nav-toggle:checked ~ .nav { display: block; }
+  .site article { padding: 1.8rem 1.2rem 4rem; }
+}
+
+/* Scrollbars follow the palette (Chromium/WebKit; Firefox uses scrollbar-color). */
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border-radius: 5px;
+  border: 2px solid var(--paper);
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+</style>
+</head>
+<body class="theme-light">
+<div class="site">
+<aside class="sidebar"><input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle contents"><div class="sidebar-head"><div class="brand"><a href="../../index.html">Beyond the Desktop</a></div><label for="nav-toggle" class="nav-toggle-label"><span class="toggle-open">☰ Contents</span><span class="toggle-close">✕ Close</span></label></div><a class="theme-switch" href="../../../dark/04-scientific-python/matplotlib/reference.html">☾ Dark view</a><nav class="nav"><div class="nav-section"><span class="nav-dir"><span class="nav-num">00</span> READ ME FIRST</span><ul><li><a class="nav-link " href="../../00-read-me-first/how-to-learn-independently.html">How to Learn Independently</a></li><li><a class="nav-link " href="../../00-read-me-first/learning-roadmap.html">Learning Roadmap</a></li><li><a class="nav-link " href="../../00-read-me-first/welcome.html">Welcome</a></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">01</span> PYTHON</span><ul><li><div class="nav-section"><span class="nav-dir">Basics</span><ul><li><a class="nav-link " href="../../01-python/basics/conditions.html">Conditions</a></li><li><a class="nav-link " href="../../01-python/basics/data-structures.html">Data Structures</a></li><li><a class="nav-link " href="../../01-python/basics/functions.html">Functions</a></li><li><a class="nav-link " href="../../01-python/basics/how-python-runs-code.html">How Python Runs Code</a></li><li><a class="nav-link " href="../../01-python/basics/loops.html">Loops</a></li><li><a class="nav-link " href="../../01-python/basics/reading-errors.html">Reading Errors</a></li><li><a class="nav-link " href="../../01-python/basics/variables-and-data-types.html">Variables and Data Types</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Challenges</span><ul><li><a class="nav-link " href="../../01-python/challenges/challenges.html">Challenges</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Examples</span></div></li><li><div class="nav-section"><span class="nav-dir">Exercises</span><ul><li><a class="nav-link " href="../../01-python/exercises/exercises.html">Exercises</a></li><li><a class="nav-link " href="../../01-python/exercises/solutions.html">Solutions</a></li></ul></div></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">02</span> DEVELOPMENT ENVIRONMENT</span><ul><li><div class="nav-section"><span class="nav-dir">Extensions</span><ul><li><a class="nav-link " href="../../02-development-environment/extensions/recommended-extensions.html">Recommended Extensions</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Python Setup</span><ul><li><a class="nav-link " href="../../02-development-environment/python-setup/installing-python.html">Installing Python</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Terminal</span><ul><li><a class="nav-link " href="../../02-development-environment/terminal/command-reference.html">Command Reference</a></li><li><a class="nav-link " href="../../02-development-environment/terminal/terminal-basics.html">Terminal Basics</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">VS Code</span><ul><li><a class="nav-link " href="../../02-development-environment/vs-code/running-and-debugging.html">Running and Debugging</a></li><li><a class="nav-link " href="../../02-development-environment/vs-code/setting-up-vs-code.html">Setting Up VS Code</a></li></ul></div></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">03</span> GIT AND GITHUB</span><ul><li><div class="nav-section"><span class="nav-dir">Challenges</span><ul><li><a class="nav-link " href="../../03-git-and-github/challenges/challenges.html">Challenges</a></li><li><a class="nav-link " href="../../03-git-and-github/challenges/verification.html">Verification</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Documentation</span><ul><li><a class="nav-link " href="../../03-git-and-github/documentation/branches-and-merging.html">Branches and Merging</a></li><li><a class="nav-link " href="../../03-git-and-github/documentation/everyday-commands.html">Everyday Commands</a></li><li><a class="nav-link " href="../../03-git-and-github/documentation/getting-set-up.html">Getting Set Up</a></li><li><a class="nav-link " href="../../03-git-and-github/documentation/github-basics.html">GitHub Basics</a></li><li><a class="nav-link " href="../../03-git-and-github/documentation/recovering-from-mistakes.html">Recovering from Mistakes</a></li><li><a class="nav-link " href="../../03-git-and-github/documentation/what-git-is.html">What Git Is</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Reading</span><ul><li><a class="nav-link " href="../../03-git-and-github/reading/official-resources.html">Official Resources</a></li></ul></div></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">04</span> SCIENTIFIC PYTHON</span><ul><li><div class="nav-section"><span class="nav-dir">Matplotlib</span><ul><li><a class="nav-link " href="plotting.html">Plotting</a></li><li><a class="nav-link  active" href="reference.html">Reference</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">NumPy</span><ul><li><a class="nav-link " href="../numpy/arrays.html">Arrays</a></li><li><a class="nav-link " href="../numpy/reference.html">Reference</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Pandas</span><ul><li><a class="nav-link " href="../pandas/dataframes.html">DataFrames</a></li><li><a class="nav-link " href="../pandas/reference.html">Reference</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">SciPy</span><ul><li><a class="nav-link " href="../scipy/reference.html">Reference</a></li><li><a class="nav-link " href="../scipy/scipy.html">SciPy</a></li></ul></div></li><li><a class="nav-link " href="../virtual-environments.html">Virtual Environments</a></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">05</span> OBJECT-ORIENTED PYTHON</span><ul><li><div class="nav-section"><span class="nav-dir">Examples</span><ul><li><a class="nav-link " href="../../05-object-oriented-python/examples/classes-and-objects.html">Classes and Objects</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Exercises</span><ul><li><a class="nav-link " href="../../05-object-oriented-python/exercises/exercises.html">Exercises</a></li><li><a class="nav-link " href="../../05-object-oriented-python/exercises/solutions.html">Solutions</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Reading</span><ul><li><a class="nav-link " href="../../05-object-oriented-python/reading/official-resources.html">Official Resources</a></li></ul></div></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">06</span> PROJECTS</span><ul><li><div class="nav-section"><span class="nav-dir">Her Projects</span><ul><li><a class="nav-link " href="../../06-projects/her-projects/project-template.html">Project Template</a></li><li><a class="nav-link " href="../../06-projects/her-projects/working-on-your-own-project.html">Working on Your Own Project</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Ideas</span><ul><li><a class="nav-link " href="../../06-projects/ideas/choosing-a-project.html">Choosing a Project</a></li><li><a class="nav-link " href="../../06-projects/ideas/project-ideas.html">Project Ideas</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Starter Project</span></div></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">07</span> LIBRARY</span><ul><li><div class="nav-section"><span class="nav-dir">Books</span><ul><li><a class="nav-link " href="../../07-library/books/books.html">Books</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Cheat Sheets</span><ul><li><a class="nav-link " href="../../07-library/cheat-sheets/geopandas.html">GeoPandas</a></li><li><a class="nav-link " href="../../07-library/cheat-sheets/markdown-for-notes.html">Markdown for Notes</a></li><li><a class="nav-link " href="../../07-library/cheat-sheets/python-packages.html">Python Packages</a></li><li><a class="nav-link " href="../../07-library/cheat-sheets/rasterio.html">Rasterio</a></li><li><a class="nav-link " href="../../07-library/cheat-sheets/sql.html">SQL</a></li><li><a class="nav-link " href="../../07-library/cheat-sheets/sqlite.html">SQLite</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Documentation</span><ul><li><a class="nav-link " href="../../07-library/documentation/documentation.html">Documentation</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Videos</span><ul><li><a class="nav-link " href="../../07-library/videos/videos.html">Videos</a></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Websites</span><ul><li><a class="nav-link " href="../../07-library/websites/websites.html">Websites</a></li></ul></div></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">08</span> A REAL NOTEBOOK</span><ul><li><a class="nav-link " href="../../08-a-real-notebook/1-learning-git.html">1 - Learning Git</a></li><li><div class="nav-section"><span class="nav-dir"><span class="nav-num">2</span> Python Journey</span><ul><li><div class="nav-section"><span class="nav-dir">90 Day Challenge</span><ul><li><a class="nav-link " href="../../08-a-real-notebook/2-python-journey/90-day-challenge/progress-tracker.html">progress_tracker</a></li><li><div class="nav-section"><span class="nav-dir">Projects</span></div></li></ul></div></li><li><a class="nav-link " href="../../08-a-real-notebook/2-python-journey/errors.html">ERRORS</a></li><li><div class="nav-section"><span class="nav-dir">Projects</span><ul><li><div class="nav-section"><span class="nav-dir">HydraulicAnalyzer</span></div></li><li><div class="nav-section"><span class="nav-dir">Hydro Risk Pipeline</span><ul><li><div class="nav-section"><span class="nav-dir">reports</span><ul><li><a class="nav-link " href="../../08-a-real-notebook/2-python-journey/projects/hydro-risk-pipeline/reports/flood-risk-report.html">flood_risk_report</a></li></ul></div></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">open-channel</span></div></li><li><div class="nav-section"><span class="nav-dir">pulse engine</span></div></li></ul></div></li><li><div class="nav-section"><span class="nav-dir">Subprocess</span><ul><li><a class="nav-link " href="../../08-a-real-notebook/2-python-journey/subprocess/important-command.html">important command</a></li></ul></div></li></ul></div></li><li><a class="nav-link " href="../../08-a-real-notebook/3-the-book-behind-the-basics.html">3 - The book behind the basics</a></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">09</span> CULTURE</span><ul><li><a class="nav-link " href="../../09-culture/my-rules.html">My Rules</a></li></ul></div><div class="nav-section"><span class="nav-dir"><span class="nav-num">10</span> YOUR MACHINE</span><ul><li><a class="nav-link " href="../../10-your-machine/1-why-the-terminal.html">1 - Why the terminal</a></li><li><a class="nav-link " href="../../10-your-machine/2-setting-it-up.html">2 - Setting it up</a></li><li><a class="nav-link " href="../../10-your-machine/3-your-first-agent.html">3 - Your first agent</a></li></ul></div></nav></aside>
+<main><article>
+<h1
+id="matplotlib-cheat-sheet-data-analyst-hydrology-engineering-reference">Matplotlib
+Cheat Sheet — Data Analyst, Hydrology &amp; Engineering Reference</h1>
+<p>Choosing the right plot and not fighting the library. The object API,
+sensible defaults, and the hydrology plots that come up in reports and
+memoire figures. Written against matplotlib 3.11.</p>
+<hr />
+<h2 id="setup">1. Setup</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib <span class="im">as</span> mpl</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.dates <span class="im">as</span> mdates</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Headless script (no display, e.g. on a remote server): set BEFORE importing pyplot</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># import matplotlib</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># matplotlib.use(&#39;Agg&#39;)</span></span></code></pre></div>
+<p><strong>Default to the object API</strong> —
+<code>fig, ax = plt.subplots()</code> — not the stateful
+<code>plt.plot(...)</code> calls. Every function that draws should
+receive or return an <code>ax</code> so figures don’t leak state into
+each other.</p>
+<hr />
+<h2 id="figure-axes-anatomy">2. Figure &amp; Axes Anatomy</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">4.5</span>), layout<span class="op">=</span><span class="st">&#39;constrained&#39;</span>)   <span class="co"># one panel</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>), sharex<span class="op">=</span><span class="va">True</span>)      <span class="co"># stacked panels</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Multi-panel with deliberate naming instead of numeric indexing</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplot_mosaic([[<span class="st">&#39;hydro&#39;</span>, <span class="st">&#39;fdc&#39;</span>], [<span class="st">&#39;hydro&#39;</span>, <span class="st">&#39;rating&#39;</span>]],</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                              figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">5</span>), layout<span class="op">=</span><span class="st">&#39;constrained&#39;</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>axs[<span class="st">&#39;hydro&#39;</span>].plot([<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>])          <span class="co"># access by name</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>axs[<span class="st">&#39;fdc&#39;</span>].plot([<span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>])</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">&#39;Time (h)&#39;</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">&#39;Q (m3/s)&#39;</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">&#39;Hydrograph&#39;</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="dv">0</span>, <span class="dv">24</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">0</span>, <span class="dv">50</span>)</span></code></pre></div>
+<p><strong>Layout:</strong> <code>layout='constrained'</code> is the
+default-choice in modern matplotlib — it handles shared axes and long
+labels better than <code>fig.tight_layout()</code>.</p>
+<hr />
+<h2 id="styling">3. Styling</h2>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Reusable engineering style — put this at the top of a script</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>plt.rcParams.update({</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;figure.figsize&#39;</span>: (<span class="dv">8</span>, <span class="fl">4.5</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;figure.dpi&#39;</span>: <span class="dv">110</span>,                 <span class="co"># screen preview</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;savefig.dpi&#39;</span>: <span class="dv">300</span>,                <span class="co"># print / PDF export</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;font.size&#39;</span>: <span class="dv">10</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;axes.grid&#39;</span>: <span class="va">True</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;grid.alpha&#39;</span>: <span class="fl">0.3</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;grid.linestyle&#39;</span>: <span class="st">&#39;:&#39;</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;axes.spines.top&#39;</span>: <span class="va">False</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;axes.spines.right&#39;</span>: <span class="va">False</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;lines.linewidth&#39;</span>: <span class="fl">1.8</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;legend.frameon&#39;</span>: <span class="va">False</span>,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Built-in styles are a one-liner starting point</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>plt.style.use(<span class="st">&#39;seaborn-v0_8-whitegrid&#39;</span>)     <span class="co"># or &#39;ggplot&#39;, &#39;bmh&#39;, &#39;classic&#39;</span></span></code></pre></div>
+<p><strong>Gotcha:</strong> <code>plt.style.use()</code> resets every
+rcParam you set before it. Set styles first, then your overrides — or
+override into a dict and pass once.</p>
+<hr />
+<h2 id="lines-markers-colours">4. Lines, Markers, Colours</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">24</span>, <span class="fl">1.0</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> <span class="dv">20</span> <span class="op">*</span> np.exp(<span class="op">-</span>((t <span class="op">-</span> <span class="dv">6</span>) <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> <span class="dv">8</span>) <span class="op">+</span> <span class="dv">3</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>ax.plot(t, q, label<span class="op">=</span><span class="st">&#39;Q&#39;</span>, color<span class="op">=</span><span class="st">&#39;#0072B2&#39;</span>, linestyle<span class="op">=</span><span class="st">&#39;-&#39;</span>, linewidth<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t, q <span class="op">*</span> <span class="fl">0.5</span>, label<span class="op">=</span><span class="st">&#39;Q baseflow&#39;</span>, color<span class="op">=</span><span class="st">&#39;#D55E00&#39;</span>, linestyle<span class="op">=</span><span class="st">&#39;--&#39;</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>ax.scatter(t[::<span class="dv">4</span>], q[::<span class="dv">4</span>], s<span class="op">=</span><span class="dv">25</span>, color<span class="op">=</span><span class="st">&#39;#009E73&#39;</span>, zorder<span class="op">=</span><span class="dv">3</span>, label<span class="op">=</span><span class="st">&#39;obs&#39;</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>ax.legend()</span></code></pre></div>
+<p><strong>Colour-blind-safe palette (Okabe-Ito)</strong> — use these
+for anything printed or presented in a memoire:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>OKABE_ITO <span class="op">=</span> [<span class="st">&#39;#000000&#39;</span>, <span class="st">&#39;#E69F00&#39;</span>, <span class="st">&#39;#56B4E9&#39;</span>, <span class="st">&#39;#009E73&#39;</span>,</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>             <span class="st">&#39;#F0E442&#39;</span>, <span class="st">&#39;#0072B2&#39;</span>, <span class="st">&#39;#D55E00&#39;</span>, <span class="st">&#39;#CC79A7&#39;</span>]</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>ax.set_prop_cycle(color<span class="op">=</span>OKABE_ITO)      <span class="co"># or pass color= per call</span></span></code></pre></div>
+<p>Style reference: <code>'-'</code> solid, <code>'--'</code> dashed,
+<code>':'</code> dotted, <code>'-.'</code> dash-dot; markers
+<code>'o'</code> circle, <code>'s'</code> square, <code>'^'</code>
+triangle, <code>'.'</code> point; <code>'C0'</code>..<code>'C9'</code>
+select the active colour cycle by index.</p>
+<hr />
+<h2 id="axes-scales-ticks">5. Axes, Scales, Ticks</h2>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>ax.plot([<span class="fl">0.4</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>], [<span class="fl">0.3</span>, <span class="fl">1.1</span>, <span class="fl">4.2</span>, <span class="fl">12.5</span>, <span class="fl">24.0</span>], marker<span class="op">=</span><span class="st">&#39;o&#39;</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>ax.set_yscale(<span class="st">&#39;log&#39;</span>)                     <span class="co"># log y — rating curves, discharge</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>ax.set_xscale(<span class="st">&#39;log&#39;</span>)                     <span class="co"># log x</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">&#39;Q (m3/s)&#39;</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>ax.grid(<span class="va">True</span>, which<span class="op">=</span><span class="st">&#39;both&#39;</span>, alpha<span class="op">=</span><span class="fl">0.3</span>)   <span class="co"># both major and minor gridlines</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Date axes: locators and formatters</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>idx <span class="op">=</span> pd.date_range(<span class="st">&#39;2024-01-01&#39;</span>, periods<span class="op">=</span><span class="dv">120</span>, freq<span class="op">=</span><span class="st">&#39;D&#39;</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> pd.Series(np.sin(np.arange(<span class="dv">120</span>) <span class="op">/</span> <span class="dv">10</span>) <span class="op">+</span> <span class="dv">2</span>, index<span class="op">=</span>idx)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">4</span>))</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>ax.plot(s.index, s.values)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>ax.xaxis.set_major_locator(mdates.MonthLocator())            <span class="co"># one tick per month</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>ax.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st">&#39;%b %Y&#39;</span>))  <span class="co"># &#39;Jan 2024&#39;</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>fig.autofmt_xdate()                                          <span class="co"># rotate/align labels</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Secondary y-axis for a second unit on the same time axis</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fig, ax1 <span class="op">=</span> plt.subplots()</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> ax1.twinx()                        <span class="co"># shares x, independent y on the right</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>ax1.plot(t, q, color<span class="op">=</span><span class="st">&#39;#0072B2&#39;</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>ax1.set_ylabel(<span class="st">&#39;Q (m3/s)&#39;</span>, color<span class="op">=</span><span class="st">&#39;#0072B2&#39;</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>ax2.bar(t, q <span class="op">*</span> <span class="fl">0.2</span>, width<span class="op">=</span><span class="fl">0.8</span>, alpha<span class="op">=</span><span class="fl">0.3</span>, color<span class="op">=</span><span class="st">&#39;#56B4E9&#39;</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>ax2.set_ylabel(<span class="st">&#39;Rain (mm)&#39;</span>, color<span class="op">=</span><span class="st">&#39;#56B4E9&#39;</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>ax2.invert_yaxis()                       <span class="co"># hyetograph hangs from the top</span></span></code></pre></div>
+<p><strong>Note:</strong> for a unit conversion rather than a second
+quantity, prefer
+<code>ax.secondary_yaxis('right', functions=(m3s_to_mm_day, mm_day_to_m3s))</code>
+— it keeps one plotted series and a derived axis.</p>
+<hr />
+<h2 id="labels-legends-annotations">6. Labels, Legends, Annotations</h2>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>ax.plot(t, q, color<span class="op">=</span><span class="st">&#39;#0072B2&#39;</span>, label<span class="op">=</span><span class="st">&#39;Q (m3/s)&#39;</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">&#39;Time since start (h)&#39;</span>)     <span class="co"># units in the label, always</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">&#39;Discharge (m3/s)&#39;</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">&#39;Storm hydrograph — S1, 2024-03-01&#39;</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>ax.legend(loc<span class="op">=</span><span class="st">&#39;upper left&#39;</span>, ncol<span class="op">=</span><span class="dv">2</span>)       <span class="co"># loc=&#39;best&#39; guesses; be explicit</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>peak_i <span class="op">=</span> <span class="bu">int</span>(q.argmax())</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>ax.annotate(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&#39;peak </span><span class="sc">{</span>q[peak_i]<span class="sc">:.1f}</span><span class="ss"> m3/s&#39;</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    xy<span class="op">=</span>(t[peak_i], q[peak_i]),                  <span class="co"># point being labelled</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    xytext<span class="op">=</span>(t[peak_i] <span class="op">+</span> <span class="dv">4</span>, q[peak_i] <span class="op">+</span> <span class="dv">1</span>),      <span class="co"># where the text sits</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    arrowprops<span class="op">=</span><span class="bu">dict</span>(arrowstyle<span class="op">=</span><span class="st">&#39;-&gt;&#39;</span>, color<span class="op">=</span><span class="st">&#39;#444444&#39;</span>),</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    fontsize<span class="op">=</span><span class="dv">9</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="fl">0.02</span>, <span class="fl">0.95</span>, <span class="st">&#39;HRU: wadi S1&#39;</span>, transform<span class="op">=</span>ax.transAxes, va<span class="op">=</span><span class="st">&#39;top&#39;</span>, fontsize<span class="op">=</span><span class="dv">8</span>)</span></code></pre></div>
+<p><strong>Use <code>transform=ax.transAxes</code></strong> for corner
+notes: coordinates are 0..1 across the panel, so the note stays put
+whatever the data limits are.</p>
+<hr />
+<h2 id="bars-error-bars-fills">7. Bars, Error Bars, Fills</h2>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>months <span class="op">=</span> [<span class="st">&#39;Jan&#39;</span>, <span class="st">&#39;Feb&#39;</span>, <span class="st">&#39;Mar&#39;</span>, <span class="st">&#39;Apr&#39;</span>, <span class="st">&#39;May&#39;</span>, <span class="st">&#39;Jun&#39;</span>]</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>rain_mm <span class="op">=</span> np.array([<span class="dv">78</span>, <span class="dv">62</span>, <span class="dv">51</span>, <span class="dv">38</span>, <span class="dv">22</span>, <span class="dv">8</span>])</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>err_mm <span class="op">=</span> np.array([<span class="dv">6</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>])</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>ax.bar(months, rain_mm, yerr<span class="op">=</span>err_mm, capsize<span class="op">=</span><span class="dv">3</span>, color<span class="op">=</span><span class="st">&#39;#56B4E9&#39;</span>, edgecolor<span class="op">=</span><span class="st">&#39;black&#39;</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">&#39;Rainfall (mm/month)&#39;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Filled band: uncertainty or range around a series</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>low, high <span class="op">=</span> q <span class="op">*</span> <span class="fl">0.8</span>, q <span class="op">*</span> <span class="fl">1.2</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>ax.plot(t, q, color<span class="op">=</span><span class="st">&#39;#0072B2&#39;</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>ax.fill_between(t, low, high, alpha<span class="op">=</span><span class="fl">0.2</span>, color<span class="op">=</span><span class="st">&#39;#0072B2&#39;</span>, label<span class="op">=</span><span class="st">&#39;±20%&#39;</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>ax.legend()</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inverted hyetograph over a hydrograph (standard hydrology layout)</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>rain <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">9</span>, <span class="dv">14</span>, <span class="dv">8</span>, <span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>])</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>q_sim <span class="op">=</span> np.array([<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">6</span>, <span class="dv">14</span>, <span class="dv">26</span>, <span class="dv">33</span>, <span class="dv">28</span>, <span class="dv">20</span>, <span class="dv">14</span>, <span class="dv">10</span>])</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>fig, (ax_r, ax_q) <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">5</span>), sharex<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>                                 gridspec_kw<span class="op">=</span>{<span class="st">&#39;height_ratios&#39;</span>: [<span class="dv">1</span>, <span class="dv">2</span>]})</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>ax_r.bar(np.arange(<span class="bu">len</span>(rain)), rain, color<span class="op">=</span><span class="st">&#39;#56B4E9&#39;</span>, width<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>ax_r.invert_yaxis()                       <span class="co"># rain hangs down from the top</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>ax_r.set_ylabel(<span class="st">&#39;Rain (mm)&#39;</span>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>ax_q.plot(np.arange(<span class="bu">len</span>(q_sim)), q_sim, color<span class="op">=</span><span class="st">&#39;#0072B2&#39;</span>, marker<span class="op">=</span><span class="st">&#39;o&#39;</span>, ms<span class="op">=</span><span class="dv">4</span>)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>ax_q.set_ylabel(<span class="st">&#39;Q (m3/s)&#39;</span>)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>ax_q.set_xlabel(<span class="st">&#39;Time step (h)&#39;</span>)</span></code></pre></div>
+<hr />
+<h2 id="d-fields-dem-grids">8. 2D Fields (DEM, Grids)</h2>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Synthetic DEM patch: elevation in metres</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>yy, xx <span class="op">=</span> np.mgrid[<span class="dv">0</span>:<span class="dv">60</span>, <span class="dv">0</span>:<span class="dv">80</span>]</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> <span class="dv">300</span> <span class="op">+</span> <span class="dv">40</span> <span class="op">*</span> np.sin(xx <span class="op">/</span> <span class="dv">12</span>) <span class="op">+</span> <span class="dv">25</span> <span class="op">*</span> np.cos(yy <span class="op">/</span> <span class="dv">9</span>) <span class="op">-</span> <span class="fl">0.6</span> <span class="op">*</span> xx</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">5</span>))</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>cf <span class="op">=</span> ax.contourf(xx, yy, z, levels<span class="op">=</span><span class="dv">20</span>, cmap<span class="op">=</span><span class="st">&#39;terrain&#39;</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>cs <span class="op">=</span> ax.contour(xx, yy, z, levels<span class="op">=</span><span class="dv">10</span>, colors<span class="op">=</span><span class="st">&#39;black&#39;</span>, linewidths<span class="op">=</span><span class="fl">0.4</span>, alpha<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>ax.clabel(cs, fontsize<span class="op">=</span><span class="dv">7</span>, inline<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>cb <span class="op">=</span> fig.colorbar(cf, ax<span class="op">=</span>ax, label<span class="op">=</span><span class="st">&#39;Elevation (m)&#39;</span>)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>ax.set_aspect(<span class="st">&#39;equal&#39;</span>)                    <span class="co"># maps must not stretch</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">&#39;Easting (m)&#39;</span>)</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">&#39;Northing (m)&#39;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Raster field via imshow — grid extent sets the axes, origin sets row order</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">5</span>))</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>im <span class="op">=</span> ax.imshow(z, origin<span class="op">=</span><span class="st">&#39;lower&#39;</span>, extent<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">80</span>, <span class="dv">0</span>, <span class="dv">60</span>],</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>               cmap<span class="op">=</span><span class="st">&#39;Blues&#39;</span>, aspect<span class="op">=</span><span class="st">&#39;equal&#39;</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>fig.colorbar(im, ax<span class="op">=</span>ax, label<span class="op">=</span><span class="st">&#39;Elevation (m)&#39;</span>)</span></code></pre></div>
+<hr />
+<h2 id="saving">9. Saving</h2>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">4.5</span>))</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>ax.plot(t, q)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>fig.savefig(<span class="st">&#39;hydrograph.png&#39;</span>, dpi<span class="op">=</span><span class="dv">300</span>, bbox_inches<span class="op">=</span><span class="st">&#39;tight&#39;</span>)      <span class="co"># screen / slides</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>fig.savefig(<span class="st">&#39;hydrograph.pdf&#39;</span>, dpi<span class="op">=</span><span class="dv">300</span>)                            <span class="co"># vector, for print</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>fig.savefig(<span class="st">&#39;hydrograph.svg&#39;</span>)                                     <span class="co"># editable vector</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="co"># plt.show()</span></span></code></pre></div>
+<p><strong>Rule of thumb:</strong> <code>dpi=150</code> for screen,
+<code>dpi=300</code> for print, PDF/SVG whenever the figure goes into a
+WeasyPrint report — raster PNG at 300 dpi is also fine and more
+predictable in print CSS.</p>
+<p><strong>Gotcha:</strong> <code>savefig</code> before
+<code>plt.show()</code>. <code>show()</code> clears the current figure
+in some backends, and a blank file is the classic result.</p>
+<hr />
+<h2 id="hydraulics-plots">10. Hydraulics Plots</h2>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Hydrograph with peak annotated</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>t_h <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">25</span>, <span class="fl">1.0</span>)                          <span class="co"># hours</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>q_h <span class="op">=</span> <span class="dv">40</span> <span class="op">*</span> np.exp(<span class="op">-</span>((t_h <span class="op">-</span> <span class="dv">6</span>) <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> <span class="dv">8</span>) <span class="op">+</span> <span class="dv">5</span>         <span class="co"># m3/s</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>ax.plot(t_h, q_h, color<span class="op">=</span><span class="st">&#39;#0072B2&#39;</span>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>i <span class="op">=</span> <span class="bu">int</span>(q_h.argmax())</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>ax.annotate(<span class="ss">f&#39;</span><span class="sc">{</span>q_h[i]<span class="sc">:.1f}</span><span class="ss"> m3/s&#39;</span>, xy<span class="op">=</span>(t_h[i], q_h[i]),</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>            xytext<span class="op">=</span>(t_h[i] <span class="op">+</span> <span class="dv">3</span>, q_h[i]), arrowprops<span class="op">=</span><span class="bu">dict</span>(arrowstyle<span class="op">=</span><span class="st">&#39;-&gt;&#39;</span>))</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">&#39;Time (h)&#39;</span>)</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">&#39;Discharge (m3/s)&#39;</span>)</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">&#39;Storm hydrograph&#39;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rating curve on log-log with the fitted power law annotated</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>h_obs <span class="op">=</span> np.array([<span class="fl">0.42</span>, <span class="fl">0.68</span>, <span class="fl">0.95</span>, <span class="fl">1.30</span>, <span class="fl">1.72</span>, <span class="fl">2.15</span>, <span class="fl">2.60</span>, <span class="fl">3.05</span>])</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>q_obs <span class="op">=</span> np.array([<span class="fl">0.35</span>, <span class="fl">1.10</span>, <span class="fl">2.40</span>, <span class="fl">5.10</span>, <span class="fl">9.80</span>, <span class="fl">16.4</span>, <span class="fl">24.9</span>, <span class="fl">35.6</span>])</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>bb, log_a <span class="op">=</span> np.polyfit(np.log(h_obs), np.log(q_obs), <span class="dv">1</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.exp(log_a)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>h_line <span class="op">=</span> np.logspace(np.log10(h_obs.<span class="bu">min</span>()), np.log10(h_obs.<span class="bu">max</span>()), <span class="dv">50</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">5</span>))</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>ax.loglog(h_obs, q_obs, <span class="st">&#39;o&#39;</span>, color<span class="op">=</span><span class="st">&#39;#0072B2&#39;</span>, ms<span class="op">=</span><span class="dv">6</span>, label<span class="op">=</span><span class="st">&#39;observed&#39;</span>)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>ax.loglog(h_line, a <span class="op">*</span> h_line<span class="op">**</span>bb, <span class="st">&#39;-&#39;</span>, color<span class="op">=</span><span class="st">&#39;#D55E00&#39;</span>,</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>          label<span class="op">=</span><span class="ss">f&#39;Q = </span><span class="sc">{</span>a<span class="sc">:.2f}</span><span class="ss"> h^</span><span class="sc">{</span>bb<span class="sc">:.2f}</span><span class="ss">&#39;</span>)</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">&#39;Stage h (m)&#39;</span>)</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">&#39;Discharge Q (m3/s)&#39;</span>)</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>ax.grid(<span class="va">True</span>, which<span class="op">=</span><span class="st">&#39;both&#39;</span>, alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">&#39;Rating curve&#39;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Gumbel / return-period plot with plotting positions</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>amax <span class="op">=</span> np.array([<span class="fl">8.22</span>, <span class="fl">8.84</span>, <span class="fl">9.01</span>, <span class="fl">8.85</span>, <span class="fl">9.40</span>, <span class="fl">9.39</span>])      <span class="co"># m3/s, annual maxima</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>n_y <span class="op">=</span> <span class="bu">len</span>(amax)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>rank <span class="op">=</span> np.arange(<span class="dv">1</span>, n_y <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>T <span class="op">=</span> (n_y <span class="op">+</span> <span class="dv">1</span>) <span class="op">/</span> rank[::<span class="op">-</span><span class="dv">1</span>]                                  <span class="co"># empirical return period</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>reduced <span class="op">=</span> <span class="op">-</span>np.log(<span class="op">-</span>np.log(<span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> T))                       <span class="co"># Gumbel reduced variate</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>slope, icpt <span class="op">=</span> np.polyfit(reduced, np.sort(amax), <span class="dv">1</span>)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">4.5</span>))</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>ax.plot(reduced, np.sort(amax), <span class="st">&#39;o&#39;</span>, color<span class="op">=</span><span class="st">&#39;#0072B2&#39;</span>, label<span class="op">=</span><span class="st">&#39;annual maxima&#39;</span>)</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>ax.plot(reduced, icpt <span class="op">+</span> slope <span class="op">*</span> reduced, <span class="st">&#39;-&#39;</span>, color<span class="op">=</span><span class="st">&#39;#D55E00&#39;</span>,</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="ss">f&#39;fit: </span><span class="sc">{</span>icpt<span class="sc">:.2f}</span><span class="ss"> + </span><span class="sc">{</span>slope<span class="sc">:.2f}</span><span class="ss"> u&#39;</span>)</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">&#39;Gumbel reduced variate  u = -ln(-ln(1 - 1/T))&#39;</span>)</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">&#39;Annual maximum Q (m3/s)&#39;</span>)</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="ss">f&#39;Flood frequency — Q100 ≈ </span><span class="sc">{</span>icpt <span class="op">+</span> slope <span class="op">*</span> (<span class="op">-</span>np.log(<span class="op">-</span>np.log(<span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span><span class="op">/</span><span class="dv">100</span>)))<span class="sc">:.1f}</span><span class="ss"> m3/s&#39;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Channel cross-section with water surface</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">8</span>, <span class="dv">11</span>, <span class="dv">14</span>, <span class="dv">16</span>])                      <span class="co"># m across section</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>bed_z <span class="op">=</span> np.array([<span class="fl">4.2</span>, <span class="fl">3.0</span>, <span class="fl">1.5</span>, <span class="fl">1.0</span>, <span class="fl">1.6</span>, <span class="fl">3.1</span>, <span class="fl">4.0</span>])       <span class="co"># m elevation</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>water_level <span class="op">=</span> <span class="fl">2.6</span>                                           <span class="co"># m</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>ax.plot(x, bed_z, color<span class="op">=</span><span class="st">&#39;#444444&#39;</span>, marker<span class="op">=</span><span class="st">&#39;o&#39;</span>, ms<span class="op">=</span><span class="dv">4</span>, label<span class="op">=</span><span class="st">&#39;bed&#39;</span>)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>ax.fill_between(x, bed_z, water_level, where<span class="op">=</span>bed_z <span class="op">&lt;=</span> water_level,</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>                color<span class="op">=</span><span class="st">&#39;#56B4E9&#39;</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, label<span class="op">=</span><span class="st">&#39;flow&#39;</span>)</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>ax.axhline(water_level, color<span class="op">=</span><span class="st">&#39;#0072B2&#39;</span>, linestyle<span class="op">=</span><span class="st">&#39;--&#39;</span>,</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>           label<span class="op">=</span><span class="ss">f&#39;WS </span><span class="sc">{</span>water_level<span class="sc">:.1f}</span><span class="ss"> m&#39;</span>)</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">&#39;Distance across channel (m)&#39;</span>)</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">&#39;Elevation (m)&#39;</span>)</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">&#39;Cross-section&#39;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Longitudinal profile: thalweg and water surface</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>dist_km <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="fl">1.5</span>, <span class="fl">3.0</span>, <span class="fl">4.5</span>, <span class="fl">6.0</span>, <span class="fl">7.5</span>, <span class="fl">9.0</span>])</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>bed_el <span class="op">=</span> np.array([<span class="dv">210</span>, <span class="dv">196</span>, <span class="dv">184</span>, <span class="dv">173</span>, <span class="dv">163</span>, <span class="dv">155</span>, <span class="dv">148</span>])      <span class="co"># m</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>ax.plot(dist_km, bed_el, color<span class="op">=</span><span class="st">&#39;#444444&#39;</span>, marker<span class="op">=</span><span class="st">&#39;o&#39;</span>, ms<span class="op">=</span><span class="dv">4</span>)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>ax.plot(dist_km, bed_el <span class="op">+</span> <span class="fl">1.8</span>, color<span class="op">=</span><span class="st">&#39;#0072B2&#39;</span>, linestyle<span class="op">=</span><span class="st">&#39;--&#39;</span>,</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span><span class="st">&#39;water surface (+1.8 m)&#39;</span>)</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>ax.fill_between(dist_km, bed_el, bed_el <span class="op">+</span> <span class="fl">1.8</span>, color<span class="op">=</span><span class="st">&#39;#56B4E9&#39;</span>, alpha<span class="op">=</span><span class="fl">0.4</span>)</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">&#39;Chainage (km)&#39;</span>)</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">&#39;Elevation (m)&#39;</span>)</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>ax.legend()</span></code></pre></div>
+<hr />
+<h2 id="common-gotchas">11. Common Gotchas</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blank or wrong content in the saved file</td>
+<td><code>plt.show()</code> called before <code>savefig</code></td>
+<td>Save first, show last</td>
+</tr>
+<tr>
+<td>Second figure keeps drawing on the first</td>
+<td>Bare <code>plt.plot</code> uses the current global axes</td>
+<td>Always <code>fig, ax = plt.subplots()</code> and call
+<code>ax.plot</code></td>
+</tr>
+<tr>
+<td><code>tight_layout</code> warns or ignores labels</td>
+<td>It cannot handle constrained-layout features</td>
+<td>Use <code>layout='constrained'</code> at figure creation</td>
+</tr>
+<tr>
+<td>Font size unchanged when dpi goes up</td>
+<td><code>dpi</code> scales pixels, not point sizes</td>
+<td>Set <code>font.size</code> and <code>figsize</code>, not
+font-in-pixels</td>
+</tr>
+<tr>
+<td>Date axis ticks show numbers or overlap</td>
+<td>No locator/formatter set</td>
+<td><code>mdates.MonthLocator()</code> + <code>DateFormatter</code> +
+<code>autofmt_xdate()</code></td>
+</tr>
+<tr>
+<td>Legend covers the curve</td>
+<td><code>loc='best'</code> picked the wrong corner</td>
+<td>Place explicitly (<code>'upper left'</code>) or put it outside with
+<code>bbox_to_anchor</code></td>
+</tr>
+<tr>
+<td>Colour cycle restarts unpredictably between figures</td>
+<td><code>plt.style.use</code> resets <code>axes.prop_cycle</code></td>
+<td>Set <code>ax.set_prop_cycle(color=OKABE_ITO)</code> after
+styling</td>
+</tr>
+<tr>
+<td><code>plt.style.use</code> undercuts your rcParams</td>
+<td>It overwrites everything set before</td>
+<td>Call styles first, then <code>rcParams.update</code></td>
+</tr>
+<tr>
+<td><code>imshow</code> grid looks flipped vertically</td>
+<td>Row 0 is drawn at the top by default</td>
+<td><code>origin='lower'</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="fast-recall-block">12. Fast Recall Block</h2>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">4.5</span>), layout<span class="op">=</span><span class="st">&#39;constrained&#39;</span>)   <span class="co"># default entry</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>ax.plot(x, y, color<span class="op">=</span><span class="st">&#39;#0072B2&#39;</span>, label<span class="op">=</span><span class="st">&#39;series&#39;</span>)<span class="op">;</span> ax.legend()</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">&#39;Time (h)&#39;</span>)<span class="op">;</span> ax.set_ylabel(<span class="st">&#39;Q (m3/s)&#39;</span>)             <span class="co"># units in labels</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>ax.set_yscale(<span class="st">&#39;log&#39;</span>)<span class="op">;</span> ax.grid(<span class="va">True</span>, which<span class="op">=</span><span class="st">&#39;both&#39;</span>, alpha<span class="op">=</span><span class="fl">0.3</span>)     <span class="co"># log + grid</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> ax1.twinx()<span class="op">;</span> ax2.invert_yaxis()                            <span class="co"># second axis / hyetograph</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>ax.annotate(<span class="st">&#39;peak&#39;</span>, xy<span class="op">=</span>(xp, yp), xytext<span class="op">=</span>(xp<span class="op">+</span><span class="dv">3</span>, yp), arrowprops<span class="op">=</span><span class="bu">dict</span>(arrowstyle<span class="op">=</span><span class="st">&#39;-&gt;&#39;</span>))</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="fl">0.02</span>, <span class="fl">0.95</span>, <span class="st">&#39;note&#39;</span>, transform<span class="op">=</span>ax.transAxes, va<span class="op">=</span><span class="st">&#39;top&#39;</span>)    <span class="co"># corner note</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>fig.savefig(<span class="st">&#39;out.png&#39;</span>, dpi<span class="op">=</span><span class="dv">300</span>, bbox_inches<span class="op">=</span><span class="st">&#39;tight&#39;</span>)             <span class="co"># save BEFORE show</span></span></code></pre></div>
+
+</article></main>
+</div>
+</body>
+</html>
