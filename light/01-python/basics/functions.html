@@ -1036,21 +1036,24 @@ main { min-width: 0; }
     overflow-y: auto;
     border-right: 0;
     border-bottom: 1px solid var(--rule);
-    padding: 0.85rem 1.1rem 0.7rem;
+    padding: 0.95rem 1.15rem 0.8rem;
+    font-size: 1.02rem;
+    line-height: 1.55;
   }
 
-  .sidebar-head { margin-bottom: 0.35rem; }
+  .sidebar .brand { font-size: 1.12rem; }
+  .sidebar-head { margin-bottom: 0.4rem; }
 
   .nav-toggle { position: absolute; opacity: 0; pointer-events: none; }
   .nav-toggle-label {
     display: inline-flex;
     align-items: center;
     margin-left: auto;
-    padding: 0.16rem 0.55rem;
+    padding: 0.22rem 0.65rem;
     border: 1px solid var(--rule);
     border-radius: 999px;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.76rem;
     letter-spacing: 0.02em;
     color: var(--ink-2);
     cursor: pointer;
@@ -1061,10 +1064,21 @@ main { min-width: 0; }
   .nav-toggle:checked ~ .sidebar-head .toggle-open { display: none; }
   .nav-toggle:checked ~ .sidebar-head .toggle-close { display: inline; }
 
-  .theme-switch { margin: 0 0 0.2rem; }
+  .theme-switch { margin: 0 0 0.2rem; font-size: 0.72rem; }
 
-  /* closed by default; the label reveals the same tree the desktop shows */
-  .sidebar .nav { display: none; margin-top: 0.7rem; }
+  /* bigger, roomier nav for thumbs */
+  .sidebar .nav { display: none; margin-top: 0.9rem; padding-bottom: 1rem; }
+  .sidebar .nav-link { padding: 0.24rem 0; }
+  .sidebar .nav-section { margin-top: 1.35rem; }
+  .sidebar .nav-section > .nav-dir {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.45rem;
+  }
+  .sidebar .nav-section ul { padding-left: 0.85rem; }
+  .sidebar .nav-section ul .nav-section { margin-top: 0.95rem; }
+  .sidebar .nav-section ul .nav-dir { font-size: 0.9rem; margin-bottom: 0.25rem; }
+  .sidebar .nav-section ul ul { padding-left: 0.7rem; }
   .nav-toggle:checked ~ .nav { display: block; }
   .site article { padding: 1.8rem 1.2rem 4rem; }
 }
