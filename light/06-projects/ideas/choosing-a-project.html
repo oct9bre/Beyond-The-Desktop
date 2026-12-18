@@ -1093,6 +1093,43 @@ main { min-width: 0; }
 }
 *::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
 
+/* Landing page: the way in. */
+.start-here {
+  margin: 1.7rem 0 2.4rem;
+  padding: 1rem 1.25rem 1.05rem;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.start-here .start-label {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.start-here ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.start-here li {
+  margin: 0.28rem 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.start-here li::marker {
+  font-family: var(--font-mono);
+  font-size: 0.76em;
+  color: var(--accent);
+}
+
 </style>
 </head>
 <body class="theme-light">
